@@ -72,7 +72,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [fileBase64, setFileBase64] = useState<string | null>(null);
   const [photoTitle, setPhotoTitle] = useState('');
-  const [photoCategory, setPhotoCategory] = useState<GalleryItem['category']>('Cabins & Machan');
+  const [photoCategory, setPhotoCategory] = useState<GalleryItem['category']>('Family Dining');
   const [photoCaption, setPhotoCaption] = useState('');
   const [photoAspect, setPhotoAspect] = useState<GalleryItem['aspect']>('wide');
   const [photoIsReal, setPhotoIsReal] = useState(true);
@@ -560,14 +560,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </label>
                       <select
                         value={photoCategory}
-                        onChange={(e) => setPhotoCategory(e.target.value as any)}
+                        onChange={(e) => setPhotoCategory(e.target.value as GalleryItem['category'])}
                         className="w-full px-4 py-2.5 rounded-xl bg-[#FFFDFC] text-[#633C38] border border-[#E8C5BE] focus:border-[#C97870] text-sm outline-none"
                       >
-                        <option value="Cabins & Machan">Cabins & Machan (Huts / Machan)</option>
-                        <option value="Kids Playground">Kids Playground & Swings</option>
-                        <option value="Dining Halls">Dining Halls & Interior</option>
-                        <option value="Restaurant Exterior">Restaurant Exterior & Entrance</option>
-                        <option value="Founder & Leadership">Founder & Leadership</option>
+                        <option value="Night View">Night View</option>
+                        <option value="Family Dining">Family Dining</option>
+                        <option value="Conference Hall">Conference Hall</option>
+                        <option value="Birthday Celebrations">Birthday Celebrations</option>
+                        <option value="Outdoor Dining">Outdoor Dining</option>
+                        <option value="Events & Gatherings">Events & Gatherings</option>
                       </select>
                     </div>
                   </div>

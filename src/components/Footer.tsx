@@ -29,7 +29,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
 
   const navLinks = [
     { label: 'Home', href: '#hero' },
-    { label: 'Our Story', href: '#story' },
     { label: 'Menu', href: '#menu' },
     { label: 'Specialties', href: '#specialties' },
     { label: 'Experience', href: '#experience' },

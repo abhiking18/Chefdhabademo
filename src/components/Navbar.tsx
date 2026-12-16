@@ -13,7 +13,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
 
   const navLinks = [
     { label: 'Home', href: '#hero' },
-    { label: 'Our Story', href: '#story' },
+    { label: 'Gallery', href: '#gallery' },
     { label: 'Menu', href: '#menu' },
     { label: 'Specialties', href: '#specialties' },
     { label: 'Experience', href: '#experience' },

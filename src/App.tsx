@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { OurStory } from './components/OurStory';
 import { OwnerWelcome } from './components/OwnerWelcome';
 import { SignatureFood } from './components/SignatureFood';
 import { InteractiveMenu } from './components/InteractiveMenu';
@@ -38,7 +37,25 @@ export default function App() {
       ]);
 
       if (galleryRes.items && galleryRes.items.length > 0) {
-        setGalleryItems(galleryRes.items);
+        const validCategories = new Set([
+          'Night View',
+          'Family Dining',
+          'Conference Hall',
+          'Birthday Celebrations',
+          'Outdoor Dining',
+          'Events & Gatherings',
+        ]);
+        const validRemoteItems = galleryRes.items.filter((item) =>
+          validCategories.has(item.category)
+        );
+        if (validRemoteItems.length > 0) {
+          setGalleryItems([
+            ...GALLERY_ITEMS,
+            ...validRemoteItems.filter(
+              (remote) => !GALLERY_ITEMS.some((local) => local.id === remote.id)
+            ),
+          ]);
+        }
       }
       if (menuRes.items && menuRes.items.length > 0) {
         setMenuItems(menuRes.items);
@@ -131,10 +148,7 @@ export default function App() {
           onExploreMenu={handleScrollToMenu}
         />
 
-        {/* 3. Our Story Section */}
-        <OurStory />
-
-        {/* 4. Owner & Founder Personal Welcome */}
+        {/* 3. Owner & Founder Personal Welcome */}
         <OwnerWelcome onOpenOrder={() => setIsOrderModalOpen(true)} />
 
         {/* 5. Signature Food Showcase */}

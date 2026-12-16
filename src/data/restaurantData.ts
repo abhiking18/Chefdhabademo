@@ -21,13 +21,33 @@ export interface MenuItem {
   image?: string;
 }
 
+export const GALLERY_CATEGORIES = [
+  'All Photos',
+  'Night View',
+  'Family Dining',
+  'Conference Hall',
+  'Birthday Celebrations',
+  'Outdoor Dining',
+  'Events & Gatherings',
+] as const;
+
+export type GalleryCategory =
+  | 'Night View'
+  | 'Family Dining'
+  | 'Conference Hall'
+  | 'Birthday Celebrations'
+  | 'Outdoor Dining'
+  | 'Events & Gatherings';
+
 export interface GalleryItem {
   id: string;
   title: string;
-  category: 'Restaurant Exterior' | 'Dining Halls' | 'Cabins & Machan' | 'Kids Playground';
+  category: GalleryCategory;
   image: string;
   caption: string;
   aspect: 'arch' | 'oval' | 'tall' | 'wide' | 'square';
+  width?: number;
+  height?: number;
   isRealPhoto: boolean;
 }
 
@@ -208,114 +228,160 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
   { id: 'br-9', name: 'Fresh Lemon Soda', category: 'Breakfast & Beverages', price: 100, isVeg: true }
 ];
 
-// 100% REAL RESTAURANT PHOTOGRAPHY ONLY (ZERO AI-GENERATED DISH PHOTOS)
+// AUTHENTIC OPTIMIZED WEBP PHOTOGRAPHY FOR "EXPLORE OUR DHABA"
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'g-real-highway-facade',
-    title: 'Illuminated NH-31 Highway Board & Parking',
-    category: 'Restaurant Exterior',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.05_PM_35c9305f.jpeg',
-    caption: 'Official landmark red signboard of New Highway Chef Dhaba along Rangia Highway NH-31 with illuminated pagoda entrance and guest parking.',
+    id: 'g-night-entrance',
+    title: 'Illuminated Highway Entrance',
+    category: 'Night View',
+    image: '/assets/gallery/night-entrance-signboard.webp',
+    caption: 'Warm glowing signboard and welcoming courtyard lights along NH-31 in Rangia.',
     aspect: 'wide',
+    width: 1400,
+    height: 1051,
     isRealPhoto: true
   },
   {
-    id: 'g-real-billboard',
-    title: 'Official NH-31 Highway Billboard',
-    category: 'Restaurant Exterior',
-    image: '/assets/aistudio/unnamed__5__61968f81.jpg',
-    caption: 'The landmark red signboard of New Highway Chef Dhaba along Rangia Highway, NH-31 with contact numbers 8472094950 / 7062383016.',
+    id: 'g-family-hall-1',
+    title: 'Main Family Dining Hall',
+    category: 'Family Dining',
+    image: '/assets/gallery/family-dining-hall-1.webp',
+    caption: 'Bustling indoor family hall with bamboo tables and warm hospitality.',
     aspect: 'wide',
+    width: 1400,
+    height: 1051,
     isRealPhoto: true
   },
   {
-    id: 'g-real-dining-hall',
-    title: 'Packed Family Indoor Dining Hall',
-    category: 'Dining Halls',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.01_PM_d59002d0.jpeg',
-    caption: 'Bustling atmosphere inside our spacious family hall with bamboo tables, scenic wall murals, and highway travelers enjoying hearty meals.',
-    aspect: 'wide',
-    isRealPhoto: true
-  },
-  {
-    id: 'g-real-kids-swing',
-    title: 'Kids Outdoor Playground & Swings',
-    category: 'Kids Playground',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.01_PM__1__df40220a.jpeg',
-    caption: 'Safe, fun outdoor play area with swings where children play while families relax in the adjacent illuminated huts.',
+    id: 'g-birthday-arch',
+    title: 'Birthday Celebration Setup',
+    category: 'Birthday Celebrations',
+    image: '/assets/gallery/birthday-balloon-arch.webp',
+    caption: 'Balloon arch and joyful family celebration zone ready for milestone birthdays.',
     aspect: 'tall',
+    width: 1051,
+    height: 1400,
     isRealPhoto: true
   },
   {
-    id: 'g-real-night-play',
-    title: 'Evening Play Area with Slide & Swings',
-    category: 'Kids Playground',
-    image: '/assets/aistudio/unnamed__6__d17fa9e5.jpg',
-    caption: 'Festive night courtyard featuring swings, slides, illuminated wrapped trees, and open-air gazebo seating.',
+    id: 'g-outdoor-gazebo',
+    title: 'Bamboo Gazebo Dining',
+    category: 'Outdoor Dining',
+    image: '/assets/gallery/outdoor-bamboo-gazebo.webp',
+    caption: 'Open-air hexagonal bamboo pavilion with woven rattan lamps and lush greenery.',
     aspect: 'wide',
+    width: 1193,
+    height: 896,
     isRealPhoto: true
   },
   {
-    id: 'g-real-night-entrance',
-    title: 'Illuminated Highway Entrance at Night',
-    category: 'Restaurant Exterior',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.05_PM_35c9305f.jpeg',
-    caption: 'Glowing red entrance board and illuminated family restaurant welcoming nighttime highway travelers and commuters to Rangia.',
+    id: 'g-events-banquet',
+    title: 'Outdoor Banquet Seating',
+    category: 'Events & Gatherings',
+    image: '/assets/gallery/events-banquet-seating.webp',
+    caption: 'Arranged round tables, draped chairs, and red carpet walkway for large gatherings.',
     aspect: 'wide',
+    width: 1400,
+    height: 787,
     isRealPhoto: true
   },
   {
-    id: 'g-real-machan',
-    title: 'Two-Story Bamboo Machan Hut',
-    category: 'Cabins & Machan',
-    image: '/assets/aistudio/unnamed__2__57eaae68.jpg',
-    caption: 'Iconic two-tier traditional bamboo treehouse gazebo surrounded by evergreen pine trees for elevated dining.',
-    aspect: 'tall',
-    isRealPhoto: true
-  },
-  {
-    id: 'g-real-thatched-courtyard',
-    title: 'Thatched Cabins & Green Courtyard',
-    category: 'Cabins & Machan',
-    image: '/assets/aistudio/unnamed__1__39c05000.jpg',
-    caption: 'Breezy open-air thatched dining cottages with bamboo lattice work and lush palm trees for a scenic roadside lunch.',
-    aspect: 'oval',
-    isRealPhoto: true
-  },
-  {
-    id: 'g-real-garden-walkway',
-    title: 'Garden Walkway & Cottage Cabins',
-    category: 'Cabins & Machan',
-    image: '/assets/aistudio/unnamed__8__f12eb660.jpg',
-    caption: 'Manicured stone pathway bordered by flowering plants leading to private green cottage dining suites.',
+    id: 'g-conference-hall',
+    title: 'AC Conference & Seminar Hall',
+    category: 'Conference Hall',
+    image: '/assets/gallery/conference-seminar-hall.webp',
+    caption: 'Spacious hall arranged for community meetings, workshops, and seminars.',
     aspect: 'wide',
+    width: 1400,
+    height: 1051,
     isRealPhoto: true
   },
   {
-    id: 'g-real-amul-cabin',
-    title: 'Pagoda Hut & Ice Cream Pavilion',
-    category: 'Cabins & Machan',
-    image: '/assets/aistudio/unnamed__7__e31c5c97.jpg',
-    caption: 'Traditional pagoda hut with ice cream counter and shaded courtyard seating under towering pines.',
+    id: 'g-night-tea-hut',
+    title: 'Evening Tea & Pitha Stall',
+    category: 'Night View',
+    image: '/assets/gallery/night-tea-pitha-hut.webp',
+    caption: 'String-lit traditional tea and Assamese pitha corner glowing softly after dusk.',
     aspect: 'wide',
+    width: 1400,
+    height: 1051,
     isRealPhoto: true
   },
   {
-    id: 'g-real-fairy-lights',
-    title: 'Night Garden Dining with Fairy Lights',
-    category: 'Restaurant Exterior',
-    image: '/assets/aistudio/unnamed__4__eaedc5d6.jpg',
-    caption: 'Romantic night dining setup with glowing fairy lights along the bamboo counter and outdoor umbrellas under the starry sky.',
+    id: 'g-birthday-entrance',
+    title: 'Entrance Decoration',
+    category: 'Birthday Celebrations',
+    image: '/assets/gallery/birthday-entrance-decor.webp',
+    caption: 'Red carpet welcome, balloons, and custom celebration board at the party entrance.',
     aspect: 'wide',
+    width: 1400,
+    height: 1051,
     isRealPhoto: true
   },
   {
-    id: 'g-real-bamboo-interior',
-    title: 'Traditional Bamboo Weave Dining Room',
-    category: 'Dining Halls',
-    image: '/assets/aistudio/unnamed__3__efa49378.jpg',
-    caption: 'Authentic handwoven bamboo wall panels, colourful floral tablecloths, and traditional Assamese artwork.',
-    aspect: 'oval',
+    id: 'g-outdoor-courtyard',
+    title: 'Courtyard & Kids Play Zone',
+    category: 'Outdoor Dining',
+    image: '/assets/gallery/outdoor-courtyard-play.webp',
+    caption: 'Sunlit open courtyard with swings and slides alongside relaxed family seating.',
+    aspect: 'wide',
+    width: 1400,
+    height: 1051,
+    isRealPhoto: true
+  },
+  {
+    id: 'g-events-stage',
+    title: 'Floral Celebration Stage',
+    category: 'Events & Gatherings',
+    image: '/assets/gallery/events-floral-stage.webp',
+    caption: 'Draped floral arch stage and lounge sofa for anniversaries, receptions, and parties.',
+    aspect: 'wide',
+    width: 1280,
+    height: 720,
+    isRealPhoto: true
+  },
+  {
+    id: 'g-family-hall-2',
+    title: 'Assam Mural Dining Section',
+    category: 'Family Dining',
+    image: '/assets/gallery/family-dining-hall-2.webp',
+    caption: 'Comfortable indoor dining room adorned with scenic murals of Assam.',
+    aspect: 'wide',
+    width: 1400,
+    height: 1051,
+    isRealPhoto: true
+  },
+  {
+    id: 'g-conference-stage',
+    title: 'Conference Stage & Projector',
+    category: 'Conference Hall',
+    image: '/assets/gallery/conference-stage-event.webp',
+    caption: 'Dedicated podium and projector screen setup for corporate talks and felicitation events.',
+    aspect: 'wide',
+    width: 1400,
+    height: 788,
+    isRealPhoto: true
+  },
+  {
+    id: 'g-night-courtyard',
+    title: 'Night Courtyard Ambience',
+    category: 'Night View',
+    image: '/assets/gallery/night-courtyard-lights.webp',
+    caption: 'Fairy-lit trees, open-air umbrella tables, and evening dining under the night sky.',
+    aspect: 'wide',
+    width: 1400,
+    height: 787,
+    isRealPhoto: true
+  },
+  {
+    id: 'g-events-outdoor',
+    title: 'Outdoor Event Space',
+    category: 'Events & Gatherings',
+    image: '/assets/gallery/events-outdoor-gathering.webp',
+    caption: 'Shaded outdoor gathering space hosting cultural talks and community meetups.',
+    aspect: 'wide',
+    width: 1400,
+    height: 1051,
     isRealPhoto: true
   }
 ];

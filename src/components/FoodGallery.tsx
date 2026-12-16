@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, X, Maximize2, Sparkles } from 'lucide-react';
-import { GALLERY_ITEMS, GalleryItem } from '../data/restaurantData';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { ChevronLeft, ChevronRight, X, Expand, Camera } from 'lucide-react';
+import { GALLERY_CATEGORIES, GALLERY_ITEMS, GalleryItem } from '../data/restaurantData';
+import { motion } from 'motion/react';
 
 interface FoodGalleryProps {
   items?: GalleryItem[];
@@ -11,200 +11,276 @@ export const FoodGallery: React.FC<FoodGalleryProps> = ({ items }) => {
   const currentList = items && items.length > 0 ? items : GALLERY_ITEMS;
   const [activeFilter, setActiveFilter] = useState<string>('All Photos');
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-
-  const filterTabs = [
-    'All Photos',
-    'Cabins & Machan',
-    'Kids Playground',
-    'Dining Halls',
-    'Restaurant Exterior'
-  ];
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   const visibleItems = useMemo(() => {
     if (activeFilter === 'All Photos') return currentList;
     return currentList.filter((item) => item.category === activeFilter);
   }, [activeFilter, currentList]);
 
-  // Keyboard navigation for lightbox
+  const goNext = useCallback(() => {
+    setSelectedIdx((prev) =>
+      prev !== null && visibleItems.length > 0 ? (prev + 1) % visibleItems.length : null
+    );
+  }, [visibleItems.length]);
+
+  const goPrev = useCallback(() => {
+    setSelectedIdx((prev) =>
+      prev !== null && visibleItems.length > 0
+        ? (prev - 1 + visibleItems.length) % visibleItems.length
+        : null
+    );
+  }, [visibleItems.length]);
+
+  // Keyboard navigation & body scroll lock while lightbox is open
   useEffect(() => {
+    if (selectedIdx === null) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedIdx === null) return;
       if (e.key === 'Escape') setSelectedIdx(null);
-      if (e.key === 'ArrowRight') {
-        setSelectedIdx((prev) => (prev !== null ? (prev + 1) % visibleItems.length : null));
-      }
-      if (e.key === 'ArrowLeft') {
-        setSelectedIdx((prev) =>
-          prev !== null ? (prev - 1 + visibleItems.length) % visibleItems.length : null
-        );
-      }
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'ArrowLeft') goPrev();
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIdx, visibleItems]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedIdx, goNext, goPrev]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const diffX = touchStartX.current - endX;
+    const diffY = Math.abs(touchStartY.current - endY);
+
+    // Trigger swipe only if horizontal drag dominates and exceeds 45px
+    if (Math.abs(diffX) >= 45 && Math.abs(diffX) > diffY) {
+      if (diffX > 0) {
+        goNext();
+      } else {
+        goPrev();
+      }
+    }
+
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
 
   const activeItem = selectedIdx !== null ? visibleItems[selectedIdx] : null;
 
   return (
-    <section id="gallery" className="relative py-20 sm:py-28 bg-[#F8F0E9] text-[#633C38] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
+    <section
+      id="gallery"
+      className="relative py-16 sm:py-24 bg-[#F8F0E9] text-[#633C38] overflow-x-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8C5BE]/50 border border-[#E8C5BE] text-[#C97870] text-xs font-bold tracking-widest uppercase mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-[#C97870]" />
-            <span>PHOTOGRAPHIC ARCHIVE</span>
+            <Camera className="w-3.5 h-3.5 text-[#C97870]" />
+            <span>PHOTO GALLERY</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#633C38] mb-3">
-            Inside <span className="text-[#C97870]">New Highway</span> Chef
+            Explore <span className="text-[#C97870]">Our Dhaba</span>
           </h2>
 
           <p className="text-sm sm:text-base text-[#8C5752]">
-            Photographs of our real dining halls, bamboo machan treehouse, garden cottages, and playground swings.
+            Experience our ambience, family dining and special celebrations.
           </p>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="flex items-center justify-center gap-2 flex-wrap mb-10">
-          {filterTabs.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => {
-                setActiveFilter(tab);
-                setSelectedIdx(null);
-              }}
-              className={`px-4 py-2 rounded-full text-xs font-bold uppercase transition-all cursor-pointer ${
-                activeFilter === tab
-                  ? 'bg-[#C97870] text-[#FFFDFC] shadow-md'
-                  : 'bg-[#FFFDFC] text-[#633C38] hover:bg-[#E8C5BE]/40 border border-[#E8C5BE]'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+        {/* Category Filter Pills — Horizontally scrollable on mobile */}
+        <div
+          role="tablist"
+          aria-label="Photo gallery categories"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:justify-center mb-8 sm:mb-10"
+        >
+          {GALLERY_CATEGORIES.map((category) => {
+            const isActive = activeFilter === category;
+            return (
+              <button
+                key={category}
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  setActiveFilter(category);
+                  setSelectedIdx(null);
+                }}
+                className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-200 cursor-pointer border ${
+                  isActive
+                    ? 'bg-[#C97870] text-[#FFFDFC] border-[#C97870] shadow-sm'
+                    : 'bg-[#FFFDFC] text-[#633C38] border-[#E8C5BE] hover:border-[#C97870] hover:text-[#C97870]'
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Photo Grid */}
+        {/* Handcrafted Masonry Photo Grid (2 cols mobile/tablet, 3 cols desktop) */}
         <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
+          key={activeFilter}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="columns-2 lg:columns-3 gap-3 sm:gap-5"
         >
-          <AnimatePresence>
-            {visibleItems.map((item, idx) => (
-              <motion.div
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-                key={item.id}
-                onClick={() => setSelectedIdx(idx)}
-                className="group relative cursor-pointer overflow-hidden rounded-3xl border border-[#E8C5BE] hover:border-[#C97870] bg-[#FFFDFC] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+          {visibleItems.map((item, idx) => (
+            <motion.figure
+              key={item.id}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.24) }}
+              onClick={() => setSelectedIdx(idx)}
+              className="group break-inside-avoid mb-3 sm:mb-5 rounded-xl sm:rounded-2xl overflow-hidden border border-[#E8C5BE] hover:border-[#C97870] bg-[#FFFDFC] shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+            >
+              <div
+                className="relative w-full overflow-hidden bg-[#E8C5BE]/20"
+                style={
+                  item.width && item.height
+                    ? { aspectRatio: `${item.width} / ${item.height}` }
+                    : undefined
+                }
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#E8C5BE]/20">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-500"
+                />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#633C38]/70 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
+                {/* Small subtle category label */}
+                <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FFFDFC]/92 text-[#633C38] border border-[#E8C5BE]/80 text-[10px] sm:text-[11px] font-semibold tracking-tight shadow-xs backdrop-blur-xs">
+                  {item.category}
+                </span>
 
-                  <div className="absolute top-3 left-3">
-                    <span className="text-[10px] font-bold text-[#FFFDFC] bg-[#633C38]/80 backdrop-blur-md px-3 py-1 rounded-full">
-                      {item.category}
-                    </span>
-                  </div>
+                {/* Subtle expand hint on hover */}
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:flex absolute bottom-2.5 right-2.5 p-2 rounded-full bg-[#FFFDFC]/90 text-[#633C38] border border-[#E8C5BE] shadow-xs opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                >
+                  <Expand className="w-3.5 h-3.5 text-[#C97870]" />
+                </span>
+              </div>
 
-                  <div className="absolute bottom-3 right-3 p-2 rounded-full bg-[#C97870] text-[#FFFDFC] shadow-md opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Maximize2 className="w-3.5 h-3.5 text-[#FFFDFC]" />
-                  </div>
-                </div>
-
-                <div className="p-4 bg-[#FFFDFC] text-[#633C38] border-t border-[#E8C5BE]">
-                  <h3 className="text-base font-bold text-[#633C38] group-hover:text-[#C97870] transition-colors leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-[#8C5752] mt-1 leading-relaxed line-clamp-1">
-                    {item.caption}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
+              <figcaption className="px-3 py-2.5 sm:px-4 sm:py-3 bg-[#FFFDFC] border-t border-[#E8C5BE]/60">
+                <h3 className="text-xs sm:text-sm font-bold text-[#633C38] group-hover:text-[#C97870] transition-colors leading-snug line-clamp-1">
+                  {item.title}
+                </h3>
+                <p className="hidden sm:block text-xs text-[#8C5752] mt-0.5 line-clamp-1">
+                  {item.caption}
+                </p>
+              </figcaption>
+            </motion.figure>
+          ))}
         </motion.div>
-
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Full-Screen Lightbox Modal */}
       {selectedIdx !== null && activeItem && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeItem.title}
           onClick={() => setSelectedIdx(null)}
-          className="fixed inset-0 z-50 bg-[#633C38]/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="fixed inset-0 z-[70] bg-[#2A1810]/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
         >
+          {/* Close Button */}
           <button
+            type="button"
             onClick={() => setSelectedIdx(null)}
-            className="absolute top-5 right-5 z-50 p-2.5 rounded-full bg-[#FFFDFC] text-[#633C38] border border-[#E8C5BE] hover:bg-[#E8C5BE]/40 transition-colors cursor-pointer shadow-lg"
-            aria-label="Close"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 p-2.5 rounded-full bg-[#FFFDFC] text-[#633C38] border border-[#E8C5BE] hover:bg-[#F8F0E9] transition-colors cursor-pointer shadow-lg"
+            aria-label="Close gallery viewer"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedIdx((selectedIdx - 1 + visibleItems.length) % visibleItems.length);
-            }}
-            className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full bg-[#FFFDFC] text-[#633C38] border border-[#E8C5BE] hover:bg-[#E8C5BE]/40 transition-colors cursor-pointer shadow-lg"
-            aria-label="Previous"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+          {/* Previous Button */}
+          {visibleItems.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                goPrev();
+              }}
+              className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 rounded-full bg-[#FFFDFC]/95 text-[#633C38] border border-[#E8C5BE] hover:bg-[#F8F0E9] transition-colors cursor-pointer shadow-lg"
+              aria-label="Previous photo"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedIdx((selectedIdx + 1) % visibleItems.length);
-            }}
-            className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full bg-[#FFFDFC] text-[#633C38] border border-[#E8C5BE] hover:bg-[#E8C5BE]/40 transition-colors cursor-pointer shadow-lg"
-            aria-label="Next"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          {/* Next Button */}
+          {visibleItems.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                goNext();
+              }}
+              className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 rounded-full bg-[#FFFDFC]/95 text-[#633C38] border border-[#E8C5BE] hover:bg-[#F8F0E9] transition-colors cursor-pointer shadow-lg"
+              aria-label="Next photo"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          )}
 
+          {/* Lightbox Card */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full bg-[#FFFDFC] rounded-3xl overflow-hidden border border-[#E8C5BE] shadow-2xl flex flex-col max-h-[90vh]"
+            className="relative max-w-4xl w-full bg-[#FFFDFC] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C5BE] shadow-2xl flex flex-col max-h-[90vh]"
           >
-            <div className="relative flex-1 overflow-hidden flex items-center justify-center bg-[#F8F0E9] p-4">
+            <div className="relative flex-1 overflow-hidden flex items-center justify-center bg-[#F8F0E9] p-2 sm:p-4">
               <img
                 src={activeItem.image}
                 alt={activeItem.title}
-                className="max-h-[68vh] w-auto max-w-full object-contain rounded-lg"
-                referrerPolicy="no-referrer"
+                width={activeItem.width}
+                height={activeItem.height}
+                className="max-h-[66vh] sm:max-h-[72vh] w-auto max-w-full object-contain rounded-lg"
               />
             </div>
 
-            <div className="p-5 bg-[#FFFDFC] text-[#633C38] border-t border-[#E8C5BE] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#C97870] block">
-                  {activeItem.category} · {selectedIdx + 1} of {visibleItems.length}
-                </span>
-                <h3 className="text-lg font-bold text-[#633C38]">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#FFFDFC] text-[#633C38] border-t border-[#E8C5BE] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#C97870]">
+                    {activeItem.category}
+                  </span>
+                  <span className="text-[11px] text-[#8C5752]">
+                    · {selectedIdx + 1} of {visibleItems.length}
+                  </span>
+                </div>
+                <h3 className="text-sm sm:text-lg font-bold text-[#633C38] truncate">
                   {activeItem.title}
                 </h3>
-                <p className="text-xs text-[#8C5752] mt-0.5">{activeItem.caption}</p>
+                <p className="text-xs text-[#8C5752] mt-0.5 line-clamp-2">
+                  {activeItem.caption}
+                </p>
               </div>
             </div>
           </div>
-
         </div>
       )}
-
     </section>
   );
 };

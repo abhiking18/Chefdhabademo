@@ -23,3 +23,12 @@ html {
   background-color: #C97870;
   color: #F8F0E9;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
