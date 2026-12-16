@@ -67,7 +67,7 @@ export const InteractiveMenu: React.FC<InteractiveMenuProps> = ({
           </h2>
 
           <p className="text-sm sm:text-base text-[#8C5752]">
-            Prepared fresh to order on NH-31 Rangia. Pure ingredients, traditional clay tandoors, and generous portions.
+            Prepared fresh to order on NH-27 Rangia. Pure ingredients, traditional clay tandoors, and generous portions.
           </p>
         </div>
 

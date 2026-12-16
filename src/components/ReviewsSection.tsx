@@ -23,7 +23,7 @@ export const ReviewsSection: React.FC = () => {
       name: 'Anupam K.',
       origin: 'Highway Road Tripper',
       avatar: 'AK',
-      comment: 'Open late till 11:30 PM with ample parking right on NH-31. Piping hot food served within 15 minutes of ordering.',
+      comment: 'Open late till 11:30 PM with ample parking right on NH-27. Piping hot food served within 15 minutes of ordering.',
       stars: 4
     }
   ];
@@ -70,7 +70,7 @@ export const ReviewsSection: React.FC = () => {
                 </p>
 
                 <p className="text-xs text-[#8C5752] mt-1 mb-8 max-w-xs leading-relaxed">
-                  Genuine feedback from families, commuters, and travelers on Google Maps along NH-31.
+                  Genuine feedback from families, commuters, and travelers on Google Maps along NH-27.
                 </p>
               </div>
 
@@ -142,7 +142,7 @@ export const ReviewsSection: React.FC = () => {
 
               <div className="pt-4 mt-6 border-t border-[#E8C5BE] flex items-center justify-between text-xs text-[#8C5752] font-semibold">
                 <span>Verified reviews from Google Maps</span>
-                <span className="text-[#633C38]">Rangia, NH-31</span>
+                <span className="text-[#633C38]">Rangia, NH-27</span>
               </div>
 
             </motion.div>

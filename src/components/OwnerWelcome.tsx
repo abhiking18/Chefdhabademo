@@ -40,7 +40,7 @@ export const OwnerWelcome: React.FC<OwnerWelcomeProps> = () => {
                     Proprietor: {owner.name}
                   </span>
                   <p className="text-lg font-bold">New Highway Chef Dhaba</p>
-                  <p className="text-xs text-[#FFFDFC]/90">NH-31 Rangia, Assam</p>
+                  <p className="text-xs text-[#FFFDFC]/90">NH-27 Rangia, Assam</p>
                 </div>
               </div>
             </div>

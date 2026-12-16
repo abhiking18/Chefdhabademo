@@ -306,7 +306,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 )}
               </div>
               <p className="text-xs text-[#8C5752]">
-                Superbase Backend: <code className="text-[#C97870] font-bold">{SUPABASE_PROJECT_ID}</code> · NH-31 Rangia
+                Superbase Backend: <code className="text-[#C97870] font-bold">{SUPABASE_PROJECT_ID}</code> · NH-27 Rangia
               </p>
             </div>
           </div>

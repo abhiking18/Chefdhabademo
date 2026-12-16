@@ -60,7 +60,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
                     NEW HIGHWAY CHEF DHABA
                   </h3>
                   <p className="text-[10px] uppercase font-bold tracking-widest text-[#E8C5BE]">
-                    NH-31 · Rangia, Assam
+                    NH-27 · Rangia, Assam
                   </p>
                 </div>
               </div>

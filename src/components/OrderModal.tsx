@@ -234,7 +234,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
           {/* Payment and Hours Reminder */}
           <div className="text-center text-xs text-[#8C5752]">
             <p>Cash Only at counter · Open Daily till 11:30 PM</p>
-            <p className="mt-0.5 text-[11px] text-[#8C5752]/70">NH-31 Rangia, Assam 781354</p>
+            <p className="mt-0.5 text-[11px] text-[#8C5752]/70">NH-27 Rangia, Assam 781354</p>
           </div>
 
         </div>

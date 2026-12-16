@@ -71,7 +71,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
                 className="w-7 h-7 object-contain"
               />
               <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#633C38]">
-                NH-31 RANGIA · ASSAM
+                NH-27 RANGIA · ASSAM
               </span>
             </div>
 
@@ -153,7 +153,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
 
               <div className="flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-[#C97870]" />
-                <span>NH-31 Rangia, Assam</span>
+                <span>NH-27 Rangia, Assam</span>
               </div>
             </div>
           </motion.div>

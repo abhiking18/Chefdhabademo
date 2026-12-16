@@ -61,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
                 className="text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-[#B85038] mt-0.5 leading-none"
                 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
               >
-                NH-31 RANGIA, ASSAM
+                NH-27 RANGIA, ASSAM
               </span>
             </div>
           </a>

@@ -31,7 +31,7 @@ export const FoodExperience: React.FC<FoodExperienceProps> = ({ onOpenOrder }) =
             </h2>
 
             <p className="text-base text-[#8C5752] leading-relaxed mb-8 max-w-lg">
-              As night falls across NH-31, the dhaba grounds glow with warm lanterns, sizzling tandoor sparks, and families dining under open thatched huts while children enjoy the illuminated swings.
+              As night falls across NH-27, the dhaba grounds glow with warm lanterns, sizzling tandoor sparks, and families dining under open thatched huts while children enjoy the illuminated swings.
             </p>
 
             {/* Two Ground Highlights in Light Cards */}
@@ -97,7 +97,7 @@ export const FoodExperience: React.FC<FoodExperienceProps> = ({ onOpenOrder }) =
                   <p className="text-xs text-[#8C5752]">Playground swings & open-air thatched cabins</p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-[#C97870] text-[#FFFDFC] text-xs font-bold">
-                  Rangia, NH-31
+                  Rangia, NH-27
                 </span>
               </div>
             </div>

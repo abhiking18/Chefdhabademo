@@ -54,9 +54,9 @@ export interface GalleryItem {
 export const RESTAURANT_INFO = {
   name: "New Highway Chef Dhaba",
   tagline: "Good Food. The Dhaba Way.",
-  sublabel: "Rangia, NH-31, Assam",
-  location: "Rangia Highway, NH-31, Assam – 781354",
-  addressNotes: "Directly on NH-31 Highway, Rangia, Kamrup district, Assam",
+  sublabel: "Rangia, NH-27, Assam",
+  location: "Rangia Highway, NH-27, Assam – 781354",
+  addressNotes: "Directly on NH-27 Highway, Rangia, Kamrup district, Assam",
   phone: "070164 07776",
   phoneRaw: "07016407776",
   alternatePhones: ["8472094950", "7062383016"],
@@ -71,14 +71,14 @@ export const RESTAURANT_INFO = {
     { title: "Kids' Playground", desc: "Swings and slides for children." },
     { title: "Outdoor Cabins", desc: "Traditional thatched huts & bamboo machan." },
     { title: "Indoor Dining Hall", desc: "Clean seating for families & groups." },
-    { title: "Highway Parking", desc: "Spacious parking on NH-31." },
+    { title: "Highway Parking", desc: "Spacious parking on NH-27." },
     { title: "Counter Billing", desc: "Quick and convenient checkout." },
   ],
   owner: {
     title: "Founder & Proprietor",
     name: "Nayan Jyoti Sarma",
     image: "/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.56_PM_b0ba283b.jpeg",
-    quote: "When we built New Highway Chef Dhaba on NH-31, our dream was simple: to serve food that tastes like home, cooked with heart, pure ingredients, and real Indian hospitality. Every traveler and family stopping here is our guest of honour.",
+    quote: "When we built New Highway Chef Dhaba on NH-27, our dream was simple: to serve food that tastes like home, cooked with heart, pure ingredients, and real Indian hospitality. Every traveler and family stopping here is our guest of honour.",
     commitment: "Traditional clay tandoor cooking, authentic Assamese specialties, and clean, green open-air dining in Rangia."
   }
 };
@@ -235,7 +235,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Illuminated Highway Entrance',
     category: 'Night View',
     image: '/assets/gallery/night-entrance-signboard.webp',
-    caption: 'Warm glowing signboard and welcoming courtyard lights along NH-31 in Rangia.',
+    caption: 'Warm glowing signboard and welcoming courtyard lights along NH-27 in Rangia.',
     aspect: 'wide',
     width: 1400,
     height: 1051,

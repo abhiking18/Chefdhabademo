@@ -32,7 +32,7 @@ export const LocationContact: React.FC<LocationContactProps> = () => {
         <div className="text-center max-w-2xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8C5BE]/50 border border-[#E8C5BE] text-[#C97870] text-xs font-bold tracking-widest uppercase mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#C97870]" />
-            <span>FIND US ON NH-31</span>
+            <span>FIND US ON NH-27</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#633C38] mb-3">
@@ -40,7 +40,7 @@ export const LocationContact: React.FC<LocationContactProps> = () => {
           </h2>
 
           <p className="text-sm sm:text-base text-[#8C5752]">
-            Convenient highway access, expansive parking, and hot fresh meals right on NH-31 in Rangia, Assam.
+            Convenient highway access, expansive parking, and hot fresh meals right on NH-27 in Rangia, Assam.
           </p>
         </div>
 
@@ -70,7 +70,7 @@ export const LocationContact: React.FC<LocationContactProps> = () => {
 
             <div className="md:col-span-5 p-8 bg-[#FFFDFC] text-[#633C38] flex flex-col justify-center h-full">
               <span className="text-xs uppercase tracking-widest font-bold text-[#C97870] mb-1">
-                Landmark on NH-31
+                Landmark on NH-27
               </span>
               <h3 className="text-2xl font-bold text-[#633C38] mb-3">
                 Your Highway Oasis

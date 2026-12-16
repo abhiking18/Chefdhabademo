@@ -19,7 +19,7 @@ export const WhyVisitUs: React.FC = () => {
           </h2>
 
           <p className="text-sm sm:text-base text-[#8C5752]">
-            Homestyle flavours, breezy thatched huts, and safe playground swings along NH-31 Rangia.
+            Homestyle flavours, breezy thatched huts, and safe playground swings along NH-27 Rangia.
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export const WhyVisitUs: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Card 3: Real NH-31 Highway Location */}
+          {/* Card 3: Real NH-27 Highway Location */}
           <motion.div
             initial={{ opacity: 0, y: 25 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -111,7 +111,7 @@ export const WhyVisitUs: React.FC = () => {
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E8C5BE] mb-4">
               <img
                 src="/assets/aistudio/unnamed__5__61968f81.jpg"
-                alt="New Highway Chef Dhaba billboard on NH-31 Rangia"
+                alt="New Highway Chef Dhaba billboard on NH-27 Rangia"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -128,10 +128,10 @@ export const WhyVisitUs: React.FC = () => {
                   <span>Highway Landmark</span>
                 </span>
                 <h3 className="text-xl font-bold text-[#633C38] mb-2">
-                  Direct Roadside NH-31 Parking
+                  Direct Roadside NH-27 Parking
                 </h3>
                 <p className="text-xs text-[#8C5752] leading-relaxed">
-                  Located directly on NH-31 in Rangia with extensive parking space for cars, tourist vans, and buses.
+                  Located directly on NH-27 in Rangia with extensive parking space for cars, tourist vans, and buses.
                 </p>
               </div>
             </div>
