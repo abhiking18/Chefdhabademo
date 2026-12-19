@@ -78,9 +78,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
 
           {/* LEFT COLUMN: TITLE & ACTIONS (60% WIDTH ON DESKTOP) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.45 }}
             className="w-full lg:w-[60%] flex flex-col items-center lg:items-start text-center lg:text-left"
           >
             {/* Top Pill Badge */}

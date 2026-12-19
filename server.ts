@@ -95,6 +95,8 @@ const MIME_BY_EXT: Record<string, string> = {
   '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.avif': 'image/avif',
+  '.webp': 'image/webp',
   '.json': 'application/json; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
@@ -134,6 +136,7 @@ app.use(
   express.static(distDir, {
     maxAge: '1h',
     index: false,
+    redirect: false,
   })
 );
 
