@@ -9,6 +9,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurantData';
+import { trackEvent } from '../lib/seoConfig';
 import { motion } from 'motion/react';
 
 interface LocationContactProps {
@@ -56,11 +57,13 @@ export const LocationContact: React.FC<LocationContactProps> = () => {
             
             <div className="md:col-span-7 relative aspect-[16/9] md:aspect-auto md:h-80 overflow-hidden">
               <img
-                src="/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.05_PM_35c9305f.jpeg"
-                alt="New Highway Chef Dhaba illuminated signboard and entrance at night"
+                src="/assets/seo/hero-night-signboard.webp"
+                alt="New Highway Chef Dhaba illuminated signboard and entrance on NH-27, Rangia at night"
+                width={1400}
+                height={1051}
                 className="w-full h-full object-cover"
                 loading="lazy"
-                referrerPolicy="no-referrer"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#FFFDFC] via-transparent to-transparent" />
               <div className="absolute top-4 left-4 bg-[#633C38]/80 backdrop-blur-md text-[#FFFDFC] font-bold text-[10px] uppercase tracking-widest px-3 py-1 rounded-full">
@@ -127,6 +130,7 @@ export const LocationContact: React.FC<LocationContactProps> = () => {
                   </div>
                   <a
                     href={`tel:${RESTAURANT_INFO.phoneRaw}`}
+                    onClick={() => trackEvent('phone_call_click', { location: 'location_section' })}
                     className="px-3.5 py-1.5 rounded-full bg-[#C97870] text-[#FFFDFC] text-xs font-bold hover:bg-[#b5655d] transition-colors"
                   >
                     Call
@@ -168,6 +172,7 @@ export const LocationContact: React.FC<LocationContactProps> = () => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('whatsapp_click', { location: 'location_section' })}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#FFFDFC] border border-[#E8C5BE] hover:bg-[#F8F0E9] text-[#633C38] font-bold text-xs uppercase tracking-wider transition-all"
               >
                 <MessageCircle className="w-4 h-4 text-[#25D366]" />
@@ -178,6 +183,7 @@ export const LocationContact: React.FC<LocationContactProps> = () => {
                 href={googleMapsDirectionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('directions_click', { location: 'location_section' })}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#C97870] hover:bg-[#b5655d] text-[#FFFDFC] font-bold text-xs uppercase tracking-wider shadow-md transition-all"
               >
                 <Navigation className="w-4 h-4" />

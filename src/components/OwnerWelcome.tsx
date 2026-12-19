@@ -1,6 +1,7 @@
 import React from 'react';
 import { Phone, MessageCircle, HeartHandshake } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurantData';
+import { trackEvent } from '../lib/seoConfig';
 import { motion } from 'motion/react';
 
 interface OwnerWelcomeProps {
@@ -27,10 +28,12 @@ export const OwnerWelcome: React.FC<OwnerWelcomeProps> = () => {
               <div className="relative aspect-[3/4] overflow-hidden">
                 <img
                   src={owner.image}
-                  alt={`Owner ${owner.name} of New Highway Chef Dhaba Rangia`}
+                  alt={`Proprietor ${owner.name} of New Highway Chef Dhaba on NH-27, Rangia`}
+                  width={655}
+                  height={1020}
                   className="w-full h-full object-cover object-top group-hover:scale-104 transition-transform duration-700"
                   loading="lazy"
-                  referrerPolicy="no-referrer"
+                  decoding="async"
                 />
 
                 <div className="absolute inset-0 bg-gradient-to-t from-[#633C38]/80 via-transparent to-transparent pointer-events-none" />
@@ -87,6 +90,7 @@ export const OwnerWelcome: React.FC<OwnerWelcomeProps> = () => {
                 href={`https://wa.me/91${RESTAURANT_INFO.phoneRaw}?text=Hello%20Nayan%20Jyoti%20Sarma,%20I%20would%20like%20to%20reserve%20a%20table%20or%20place%20an%20order.`}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('whatsapp_click', { location: 'owner_welcome' })}
                 className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#C97870] hover:bg-[#b5655d] text-[#FFFDFC] font-bold text-xs sm:text-sm tracking-wide uppercase transition-all shadow-md"
               >
                 <MessageCircle className="w-4 h-4 text-[#25D366]" />
@@ -97,6 +101,7 @@ export const OwnerWelcome: React.FC<OwnerWelcomeProps> = () => {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
                 href={`tel:${RESTAURANT_INFO.phoneRaw}`}
+                onClick={() => trackEvent('phone_call_click', { location: 'owner_welcome' })}
                 className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full border border-[#E8C5BE] bg-[#FFFDFC] text-[#633C38] hover:bg-[#F8F0E9] font-bold text-xs sm:text-sm tracking-wide uppercase transition-all shadow-sm"
               >
                 <Phone className="w-3.5 h-3.5 text-[#C97870]" />

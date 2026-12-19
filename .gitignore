@@ -6,3 +6,13 @@ coverage/
 *.log
 .env*
 !.env.example
+*.pem
+*.key
+*.p12
+*.crt
+*.sqlite
+*.db
+backups/
+data/
+.vercel/
+server.js

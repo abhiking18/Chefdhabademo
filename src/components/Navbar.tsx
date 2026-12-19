@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Phone, ShoppingBag } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurantData';
+import { trackEvent } from '../lib/seoConfig';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface NavbarProps {
   onOpenOrder: (selectedDish?: string) => void;
   cartCount: number;
+  onNavigate?: (route: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -24,6 +26,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setMobileMenuOpen(false);
+    if (onNavigate) {
+      onNavigate(`/${href}`);
+      return;
+    }
     const element = document.querySelector(href);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
@@ -37,14 +43,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
           
           {/* BRAND MARK & LOGO (LEFT SIDE) */}
           <a
-            href="#hero"
+            href="/"
+            onClick={(e) => {
+              if (!onNavigate) return;
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              onNavigate('/');
+            }}
             className="group flex items-center gap-2.5 text-left min-w-0 shrink"
           >
             {/* Sharper Circular Logo Badge */}
             <div className="w-[42px] h-[42px] rounded-full border-2 border-[#D95326] bg-white p-[2px] shrink-0 flex items-center justify-center overflow-hidden shadow-sm">
               <img
-                src="/assets/aistudio/Gemini_Generated_Image_ngrixhngrixhngri_593f6bfe.png"
+                src="/assets/seo/brand-logo.webp"
                 alt="New Highway Chef Dhaba Logo"
+                width={42}
+                height={42}
+                decoding="async"
                 className="w-full h-full object-cover scale-[1.15]"
               />
             </div>
@@ -87,6 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
             {/* Phone Link (Desktop XL) */}
             <a
               href={`tel:${RESTAURANT_INFO.phoneRaw}`}
+              onClick={() => trackEvent('phone_call_click', { location: 'navbar_desktop' })}
               className="hidden xl:flex items-center gap-1.5 text-xs font-semibold text-[#2A1810] hover:text-[#B85038] transition-colors px-3 py-1.5 rounded-full border border-[#E2D5C4] bg-white shadow-sm"
             >
               <Phone className="w-3.5 h-3.5 text-[#B85038]" />
@@ -112,11 +128,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
 
             {/* Hamburger Menu Tap Button (Mobile & Tablet) */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="w-[38px] h-[38px] rounded-lg border border-[#DFD3C3] bg-white text-[#2A1810] hover:bg-[#FAF4EC] flex items-center justify-center cursor-pointer shadow-sm transition-colors shrink-0 lg:hidden"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-[#2A1810]" /> : <Menu className="w-5 h-5 text-[#2A1810]" />}
+              {mobileMenuOpen ? <X className="w-5 h-5 text-[#2A1810]" aria-hidden="true" /> : <Menu className="w-5 h-5 text-[#2A1810]" aria-hidden="true" />}
             </button>
 
           </div>
@@ -127,6 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
+              id="mobile-nav-drawer"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -159,6 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, cartCount }) => {
 
                   <a
                     href={`tel:${RESTAURANT_INFO.phoneRaw}`}
+                    onClick={() => trackEvent('phone_call_click', { location: 'navbar_mobile' })}
                     className="w-full py-2 px-4 rounded-full border border-[#E2D5C4] bg-white text-[#2A1810] text-center text-xs font-bold flex items-center justify-center gap-1.5"
                   >
                     <Phone className="w-3.5 h-3.5 text-[#B85038]" />

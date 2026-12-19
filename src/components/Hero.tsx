@@ -1,6 +1,7 @@
 import React from 'react';
 import { UtensilsCrossed, Star, Clock, MessageCircle, MapPin } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurantData';
+import { trackEvent } from '../lib/seoConfig';
 import { motion } from 'motion/react';
 import { TransparentChefMascot } from './TransparentChefMascot';
 
@@ -17,13 +18,20 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
       id="hero"
       className="relative min-h-[90vh] sm:min-h-screen flex flex-col justify-center py-12 sm:py-20 overflow-hidden bg-[#0F0A08] text-[#F5EFE6]"
     >
-      {/* 1. VISIBLE NIGHT SIGNBOARD BACKGROUND IMAGE */}
-      <div
-        className="absolute inset-0 z-0 pointer-events-none"
+      {/* 1. VISIBLE NIGHT SIGNBOARD BACKGROUND IMAGE (RESPONSIVE LCP OPTIMIZED) */}
+      <img
+        src="/assets/seo/hero-night-signboard.webp"
+        srcSet="/assets/seo/hero-night-signboard-mobile.webp 768w, /assets/seo/hero-night-signboard.webp 1400w"
+        sizes="100vw"
+        width={1400}
+        height={1051}
+        fetchPriority="high"
+        loading="eager"
+        decoding="async"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 z-0 w-full h-full object-cover object-center pointer-events-none select-none"
         style={{
-          backgroundImage: `url("/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.05_PM_35c9305f.jpeg")`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
           filter: 'blur(3px) brightness(0.95) contrast(1.08)',
           transform: 'scale(1.04)',
         }}
@@ -49,8 +57,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
               className="mx-auto w-[150px] h-auto drop-shadow-xl pointer-events-none"
             >
               <TransparentChefMascot
-                src="/assets/aistudio/Gemini_Generated_Image_480vsw480vsw480v-removebg-preview_a8b29ec1.png"
+                src="/assets/seo/chef-mascot.webp"
                 alt="New Highway Chef Dhaba Mascot"
+                width={578}
+                height={432}
                 className="w-full h-auto object-contain"
               />
             </motion.div>
@@ -66,8 +76,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
             {/* Top Pill Badge */}
             <div className="mb-5 p-2 bg-[#FFF8F0] backdrop-blur-md rounded-full shadow-lg border border-[#E8C5BE] flex items-center gap-2.5 px-5 self-center lg:self-start">
               <img
-                src="/assets/aistudio/Gemini_Generated_Image_ngrixhngrixhngri_593f6bfe.png"
+                src="/assets/seo/brand-logo.webp"
                 alt="New Highway Chef Dhaba Logo"
+                width={28}
+                height={28}
+                decoding="async"
                 className="w-7 h-7 object-contain"
               />
               <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#633C38]">
@@ -124,6 +137,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('whatsapp_click', { location: 'hero' })}
                 className="w-64 sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#9E8244] hover:bg-[#8c723a] text-white font-bold text-xs sm:text-sm tracking-wider uppercase shadow-[0_6px_20px_rgba(0,0,0,0.4)] transition-all border border-[#9E8244]"
               >
                 <MessageCircle className="w-4 h-4 text-white fill-white/20" />
@@ -166,8 +180,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
               className="w-[340px] xl:w-[390px] h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]"
             >
               <TransparentChefMascot
-                src="/assets/aistudio/Gemini_Generated_Image_480vsw480vsw480v-removebg-preview_a8b29ec1.png"
+                src="/assets/seo/chef-mascot.webp"
                 alt="New Highway Chef Dhaba Mascot"
+                width={578}
+                height={432}
                 className="w-full h-auto object-contain pointer-events-none"
               />
             </motion.div>

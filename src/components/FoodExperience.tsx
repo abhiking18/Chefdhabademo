@@ -83,11 +83,13 @@ export const FoodExperience: React.FC<FoodExperienceProps> = ({ onOpenOrder }) =
             <div className="relative z-10 w-full max-w-[480px] rounded-3xl overflow-hidden border border-[#E8C5BE] shadow-xl bg-[#FFFDFC] group">
               <div className="aspect-[16/11] overflow-hidden">
                 <img
-                  src="/assets/aistudio/unnamed__6__d17fa9e5.jpg"
-                  alt="Evening courtyard with fairy lights, slides and swings at New Highway Chef Dhaba Rangia"
+                  src="/assets/gallery/night-courtyard-lights.webp"
+                  alt="Evening courtyard with fairy lights and open-air dining at New Highway Chef Dhaba Rangia"
+                  width={1400}
+                  height={787}
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
                   loading="lazy"
-                  referrerPolicy="no-referrer"
+                  decoding="async"
                 />
               </div>
 

@@ -146,7 +146,16 @@ export const FoodGallery: React.FC<FoodGalleryProps> = ({ items }) => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.24) }}
+              role="button"
+              tabIndex={0}
+              aria-label={`View ${item.title} (${item.category})`}
               onClick={() => setSelectedIdx(idx)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedIdx(idx);
+                }
+              }}
               className="group break-inside-avoid mb-3 sm:mb-5 rounded-xl sm:rounded-2xl overflow-hidden border border-[#E8C5BE] hover:border-[#C97870] bg-[#FFFDFC] shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
             >
               <div

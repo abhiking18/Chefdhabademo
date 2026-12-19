@@ -6,10 +6,10 @@ interface DietaryIconProps {
   size?: number;
 }
 
-export const VEG_ICON_URL = '/assets/aistudio/images_bb6eea40.jpg';
-export const NON_VEG_ICON_URL = '/assets/aistudio/New-Non-Logo_ef65d6b3.png';
+export const VEG_ICON_URL = '/assets/seo/veg-icon.webp';
+export const NON_VEG_ICON_URL = '/assets/seo/non-veg-icon.webp';
 
-export const DietaryIcon: React.FC<DietaryIconProps> = ({ isVeg, className = 'w-4 h-4', size }) => {
+export const DietaryIcon: React.FC<DietaryIconProps> = ({ isVeg, className = 'w-4 h-4', size = 16 }) => {
   return (
     <img
       src={isVeg ? VEG_ICON_URL : NON_VEG_ICON_URL}
@@ -19,6 +19,7 @@ export const DietaryIcon: React.FC<DietaryIconProps> = ({ isVeg, className = 'w-
       height={size}
       className={`shrink-0 object-contain rounded-xs ${className}`}
       loading="lazy"
+      decoding="async"
     />
   );
 };

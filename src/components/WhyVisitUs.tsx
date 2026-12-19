@@ -36,11 +36,13 @@ export const WhyVisitUs: React.FC = () => {
           >
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E8C5BE] mb-4">
               <img
-                src="/assets/aistudio/unnamed__8__f12eb660.jpg"
-                alt="Garden walkway with cottages at New Highway Chef Dhaba"
+                src="/assets/gallery/outdoor-bamboo-gazebo.webp"
+                alt="Outdoor bamboo gazebo seating and greenery at New Highway Chef Dhaba, NH-27 Rangia"
+                width={1193}
+                height={896}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 loading="lazy"
-                referrerPolicy="no-referrer"
+                decoding="async"
               />
               <span className="absolute top-3 right-3 bg-[#FFFDFC]/90 backdrop-blur-md text-[#C97870] font-bold text-xs px-3 py-1 rounded-full border border-[#E8C5BE]">
                 01.
@@ -73,11 +75,13 @@ export const WhyVisitUs: React.FC = () => {
           >
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E8C5BE] mb-4">
               <img
-                src="/assets/aistudio/WhatsApp_Image_2026-11-10_at_3.23.01_PM__1__df40220a.jpeg"
-                alt="Child playing on the swings at New Highway Chef Dhaba playground"
+                src="/assets/seo/kids-playground-swings.webp"
+                alt="Kids playground area with swings at New Highway Chef Dhaba family restaurant in Rangia"
+                width={601}
+                height={800}
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                 loading="lazy"
-                referrerPolicy="no-referrer"
+                decoding="async"
               />
               <span className="absolute top-3 right-3 bg-[#FFFDFC]/90 backdrop-blur-md text-[#C97870] font-bold text-xs px-3 py-1 rounded-full border border-[#E8C5BE]">
                 02.
@@ -110,11 +114,13 @@ export const WhyVisitUs: React.FC = () => {
           >
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E8C5BE] mb-4">
               <img
-                src="/assets/aistudio/unnamed__5__61968f81.jpg"
-                alt="New Highway Chef Dhaba billboard on NH-27 Rangia"
+                src="/assets/gallery/night-entrance-signboard.webp"
+                alt="New Highway Chef Dhaba illuminated entrance and roadside parking on NH-27 Rangia"
+                width={1400}
+                height={1051}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 loading="lazy"
-                referrerPolicy="no-referrer"
+                decoding="async"
               />
               <span className="absolute top-3 right-3 bg-[#FFFDFC]/90 backdrop-blur-md text-[#C97870] font-bold text-xs px-3 py-1 rounded-full border border-[#E8C5BE]">
                 03.

@@ -3,6 +3,8 @@ import React, { useEffect, useRef } from 'react';
 interface TransparentChefMascotProps {
   src: string;
   alt: string;
+  width?: number;
+  height?: number;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -10,6 +12,8 @@ interface TransparentChefMascotProps {
 export const TransparentChefMascot: React.FC<TransparentChefMascotProps> = ({
   src,
   alt,
+  width = 578,
+  height = 432,
   className,
   style,
 }) => {
@@ -50,7 +54,10 @@ export const TransparentChefMascot: React.FC<TransparentChefMascotProps> = ({
   return (
     <canvas
       ref={canvasRef}
+      role="img"
       aria-label={alt}
+      width={width}
+      height={height}
       className={className}
       style={{
         ...style,

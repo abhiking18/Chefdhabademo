@@ -24,6 +24,11 @@ html {
   color: #F8F0E9;
 }
 
+:focus-visible {
+  outline: 2.5px solid #C97870;
+  outline-offset: 2px;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -31,4 +36,14 @@ html {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float-slow {
+    animation: none;
+  }
 }

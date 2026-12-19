@@ -1,8 +1,9 @@
-import { supabase, SUPABASE_PROJECT_ID, SUPABASE_URL } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { GalleryItem, MenuItem, GALLERY_ITEMS, INITIAL_MENU_ITEMS } from '../data/restaurantData';
 
 export interface SupabaseHealth {
   connected: boolean;
+  configured: boolean;
   galleryTableExists: boolean;
   menuTableExists: boolean;
   ordersTableExists: boolean;
@@ -15,6 +16,7 @@ export interface SupabaseHealth {
 export const checkSupabaseHealth = async (): Promise<SupabaseHealth> => {
   const health: SupabaseHealth = {
     connected: false,
+    configured: isSupabaseConfigured,
     galleryTableExists: false,
     menuTableExists: false,
     ordersTableExists: false,
@@ -23,11 +25,14 @@ export const checkSupabaseHealth = async (): Promise<SupabaseHealth> => {
     ordersCount: 0,
   };
 
+  if (!supabase) {
+    return health;
+  }
+
   try {
-    // 1. Check Gallery Table
-    const { data: gData, error: gError, count: gCount } = await supabase
+    const { error: gError, count: gCount } = await supabase
       .from('gallery')
-      .select('*', { count: 'exact', head: true });
+      .select('id', { count: 'exact', head: true });
 
     if (!gError) {
       health.connected = true;
@@ -35,10 +40,9 @@ export const checkSupabaseHealth = async (): Promise<SupabaseHealth> => {
       health.galleryCount = gCount ?? 0;
     }
 
-    // 2. Check Menu Table
     const { error: mError, count: mCount } = await supabase
       .from('menu_items')
-      .select('*', { count: 'exact', head: true });
+      .select('id', { count: 'exact', head: true });
 
     if (!mError) {
       health.connected = true;
@@ -46,271 +50,207 @@ export const checkSupabaseHealth = async (): Promise<SupabaseHealth> => {
       health.menuCount = mCount ?? 0;
     }
 
-    // 3. Check Orders Table
-    const { error: oError, count: oCount } = await supabase
-      .from('orders')
-      .select('*', { count: 'exact', head: true });
-
-    if (!oError) {
-      health.connected = true;
-      health.ordersTableExists = true;
-      health.ordersCount = oCount ?? 0;
-    }
+    // Orders table is intentionally restricted from public anon access.
+    health.ordersTableExists = false;
+    health.ordersCount = 0;
 
     if (!health.galleryTableExists && gError) {
-      health.error = gError.message;
+      health.error = 'Gallery table unavailable or restricted.';
     }
-  } catch (err: any) {
-    health.error = err?.message || 'Failed to connect to Supabase';
+  } catch {
+    health.error = 'Database connection unavailable.';
   }
 
   return health;
 };
 
-// Fetch Gallery Photos from Supabase (or fallback to defaults)
+// Public read-only fetch for gallery photos (falls back to curated local WebP photos)
 export const fetchGalleryPhotos = async (): Promise<{ items: GalleryItem[]; isLive: boolean }> => {
+  if (!supabase) {
+    return { items: GALLERY_ITEMS, isLive: false };
+  }
+
   try {
     const { data, error } = await supabase
       .from('gallery')
-      .select('*')
+      .select('id, title, category, image, caption, aspect, is_real_photo')
       .order('created_at', { ascending: false });
 
     if (!error && data && data.length > 0) {
-      const mapped: GalleryItem[] = data.map((row: any) => ({
-        id: row.id,
-        title: row.title,
-        category: row.category,
-        image: row.image,
-        caption: row.caption || '',
-        aspect: row.aspect || 'wide',
+      const mapped: GalleryItem[] = data.map((row: Record<string, unknown>) => ({
+        id: String(row.id || ''),
+        title: String(row.title || ''),
+        category: row.category as GalleryItem['category'],
+        image: String(row.image || ''),
+        caption: String(row.caption || ''),
+        aspect: (row.aspect as GalleryItem['aspect']) || 'wide',
         isRealPhoto: Boolean(row.is_real_photo),
       }));
       return { items: mapped, isLive: true };
     }
-  } catch (err) {
-    console.warn('Could not fetch gallery from Supabase, using local defaults', err);
+  } catch {
+    // Graceful fallback without exposing internals in browser console
   }
 
   return { items: GALLERY_ITEMS, isLive: false };
 };
 
-// Insert a new Photo into Supabase
-export const insertGalleryPhoto = async (photo: Omit<GalleryItem, 'id'> & { id?: string }): Promise<{ success: boolean; item?: GalleryItem; error?: string }> => {
-  const newId = photo.id || `photo-${Date.now()}`;
-  const payload = {
-    id: newId,
-    title: photo.title,
-    category: photo.category,
-    image: photo.image,
-    caption: photo.caption,
-    aspect: photo.aspect,
-    is_real_photo: photo.isRealPhoto ?? true,
-  };
-
-  try {
-    const { data, error } = await supabase
-      .from('gallery')
-      .insert([payload])
-      .select()
-      .single();
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    return {
-      success: true,
-      item: {
-        id: data.id,
-        title: data.title,
-        category: data.category,
-        image: data.image,
-        caption: data.caption,
-        aspect: data.aspect,
-        isRealPhoto: data.is_real_photo,
-      },
-    };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Error inserting photo' };
-  }
-};
-
-// Delete a photo from Supabase
-export const deleteGalleryPhoto = async (id: string): Promise<{ success: boolean; error?: string }> => {
-  try {
-    const { error } = await supabase.from('gallery').delete().eq('id', id);
-    if (error) return { success: false, error: error.message };
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Error deleting photo' };
-  }
-};
-
-// Fetch Menu Items from Supabase (or fallback to defaults)
+// Public read-only fetch for menu items (falls back to canonical local menu)
 export const fetchMenuItems = async (): Promise<{ items: MenuItem[]; isLive: boolean }> => {
+  if (!supabase) {
+    return { items: INITIAL_MENU_ITEMS, isLive: false };
+  }
+
   try {
     const { data, error } = await supabase
       .from('menu_items')
-      .select('*')
+      .select('id, name, category, description, price, half_price, is_veg, is_signature, image, tag')
       .order('price', { ascending: true });
 
     if (!error && data && data.length > 0) {
-      const mapped: MenuItem[] = data.map((row: any) => ({
-        id: row.id,
-        name: row.name,
-        category: row.category,
-        description: row.description || '',
+      const mapped: MenuItem[] = data.map((row: Record<string, unknown>) => ({
+        id: String(row.id || ''),
+        name: String(row.name || ''),
+        category: row.category as MenuItem['category'],
+        description: String(row.description || ''),
         price: Number(row.price),
         halfPrice: row.half_price ? Number(row.half_price) : undefined,
         isVeg: Boolean(row.is_veg),
         isSignature: Boolean(row.is_signature),
-        image: row.image || undefined,
-        tag: row.tag || undefined,
+        image: row.image ? String(row.image) : undefined,
+        tag: row.tag ? String(row.tag) : undefined,
       }));
       return { items: mapped, isLive: true };
     }
-  } catch (err) {
-    console.warn('Could not fetch menu from Supabase, using local defaults', err);
+  } catch {
+    // Graceful fallback without exposing internals
   }
 
   return { items: INITIAL_MENU_ITEMS, isLive: false };
 };
 
-// Insert a new Menu Dish into Supabase
-export const insertMenuItem = async (item: MenuItem): Promise<{ success: boolean; error?: string }> => {
-  const payload = {
-    id: item.id,
-    name: item.name,
-    category: item.category,
-    description: item.description,
-    price: item.price,
-    half_price: item.halfPrice || null,
-    is_veg: item.isVeg,
-    is_signature: item.isSignature || false,
-    image: item.image || null,
-    tag: item.tag || null,
-  };
-
+// Validate and record customer order strictly through the server API (prevents price tampering)
+export const submitValidatedOrder = async (order: {
+  clientOrderId: string;
+  customerName?: string;
+  phone?: string;
+  items: Array<{ id: string; name: string; price: number; quantity: number }>;
+  notes?: string;
+}): Promise<{
+  success: boolean;
+  orderRef?: string;
+  totalAmount?: number;
+  items?: Array<{ id: string; name: string; unitPrice: number; quantity: number; lineTotal: number }>;
+  error?: string;
+}> => {
   try {
-    const { error } = await supabase.from('menu_items').insert([payload]);
-    if (error) return { success: false, error: error.message };
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Error inserting menu item' };
-  }
-};
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order),
+    });
 
-// Update an existing dish price in Supabase
-export const updateMenuItemPrice = async (id: string, price: number, halfPrice?: number): Promise<{ success: boolean; error?: string }> => {
-  try {
-    const { error } = await supabase
-      .from('menu_items')
-      .update({ price, half_price: halfPrice || null })
-      .eq('id', id);
-
-    if (error) return { success: false, error: error.message };
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Error updating price' };
-  }
-};
-
-// Delete a menu dish
-export const deleteMenuItem = async (id: string): Promise<{ success: boolean; error?: string }> => {
-  try {
-    const { error } = await supabase.from('menu_items').delete().eq('id', id);
-    if (error) return { success: false, error: error.message };
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Error deleting dish' };
-  }
-};
-
-// Seed all initial Dhaba Photos & Menu into Supabase
-export const seedAllDataToSupabase = async (): Promise<{ success: boolean; message: string; photosCount: number; menuCount: number }> => {
-  let photosCount = 0;
-  let menuCount = 0;
-
-  try {
-    // 1. Seed Gallery
-    const galleryPayload = GALLERY_ITEMS.map((item) => ({
-      id: item.id,
-      title: item.title,
-      category: item.category,
-      image: item.image,
-      caption: item.caption,
-      aspect: item.aspect,
-      is_real_photo: item.isRealPhoto ?? true,
-    }));
-
-    const { error: gErr } = await supabase
-      .from('gallery')
-      .upsert(galleryPayload, { onConflict: 'id' });
-
-    if (gErr) throw new Error(`Gallery seed error: ${gErr.message}`);
-    photosCount = galleryPayload.length;
-
-    // 2. Seed Menu Items
-    const menuPayload = INITIAL_MENU_ITEMS.map((item) => ({
-      id: item.id,
-      name: item.name,
-      category: item.category,
-      description: item.description,
-      price: item.price,
-      half_price: item.halfPrice || null,
-      is_veg: item.isVeg,
-      is_signature: item.isSignature || false,
-      image: item.image || null,
-      tag: item.tag || null,
-    }));
-
-    const { error: mErr } = await supabase
-      .from('menu_items')
-      .upsert(menuPayload, { onConflict: 'id' });
-
-    if (mErr) throw new Error(`Menu seed error: ${mErr.message}`);
-    menuCount = menuPayload.length;
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        success: false,
+        error: typeof data.error === 'string' ? data.error : 'Could not validate order.',
+      };
+    }
 
     return {
       success: true,
-      message: `Successfully populated Supabase with ${photosCount} photos (including all real photos) and ${menuCount} dishes with exact prices!`,
-      photosCount,
-      menuCount,
+      orderRef: data.orderRef,
+      totalAmount: data.totalAmount,
+      items: data.items,
     };
-  } catch (err: any) {
+  } catch {
     return {
       success: false,
-      message: err?.message || 'Failed to seed data into Supabase',
-      photosCount,
-      menuCount,
+      error: 'Network issue while confirming order. You can still send your order directly on WhatsApp or by phone.',
     };
   }
 };
 
-// Log customer order into Supabase
-export const logCustomerOrder = async (order: {
-  id: string;
-  customerName?: string;
-  phone?: string;
-  items: any[];
-  totalAmount: number;
-  notes?: string;
-}): Promise<boolean> => {
+// Protected admin API calls require server-issued Bearer token held strictly in memory
+export const insertGalleryPhotoAdmin = async (
+  token: string,
+  photo: Omit<GalleryItem, 'id'>
+): Promise<{ success: boolean; error?: string }> => {
   try {
-    await supabase.from('orders').insert([
-      {
-        id: order.id,
-        customer_name: order.customerName || 'Highway Customer',
-        phone: order.phone || 'WhatsApp Direct',
-        items: order.items,
-        total_amount: order.totalAmount,
-        notes: order.notes || '',
-        status: 'received',
+    const res = await fetch('/api/admin/gallery', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    ]);
-    return true;
-  } catch (err) {
-    console.warn('Could not log order to Supabase', err);
-    return false;
+      body: JSON.stringify(photo),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { success: false, error: data.error || 'Could not save photo.' };
+    return { success: true };
+  } catch {
+    return { success: false, error: 'Network error while saving photo.' };
+  }
+};
+
+export const deleteGalleryPhotoAdmin = async (
+  token: string,
+  id: string
+): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const res = await fetch(`/api/admin/gallery/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { success: false, error: data.error || 'Could not delete photo.' };
+    return { success: true };
+  } catch {
+    return { success: false, error: 'Network error while deleting photo.' };
+  }
+};
+
+export const insertMenuItemAdmin = async (
+  token: string,
+  item: Omit<MenuItem, 'id'>
+): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const res = await fetch('/api/admin/menu', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(item),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { success: false, error: data.error || 'Could not add dish.' };
+    return { success: true };
+  } catch {
+    return { success: false, error: 'Network error while adding dish.' };
+  }
+};
+
+export const updateMenuItemPriceAdmin = async (
+  token: string,
+  id: string,
+  price: number,
+  halfPrice?: number
+): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const res = await fetch(`/api/admin/menu/${encodeURIComponent(id)}/price`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ price, halfPrice: halfPrice ?? null }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { success: false, error: data.error || 'Could not update price.' };
+    return { success: true };
+  } catch {
+    return { success: false, error: 'Network error while updating price.' };
   }
 };
