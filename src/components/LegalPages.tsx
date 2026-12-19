@@ -49,6 +49,23 @@ const LegalPageLayout: React.FC<LegalPageLayoutProps> = ({
   return (
     <section className="py-12 sm:py-16 bg-[#F8F0E9] text-[#633C38] min-h-[70vh]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mb-3 text-xs text-[#8C5752] flex items-center gap-2">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="hover:text-[#C97870] transition-colors font-medium"
+          >
+            Home
+          </a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-[#633C38] font-semibold">
+            {title}
+          </span>
+        </nav>
+
         <button
           type="button"
           onClick={() => onNavigate('/')}

@@ -42,7 +42,7 @@ export const SEO_ROUTES: Record<SeoRoutePath, RouteSeoMeta> = {
     path: '/',
     title: 'New Highway Chef Dhaba – Family Restaurant on NH-27, Rangia',
     description:
-      'Family restaurant & dhaba on NH-27, Rangia, Kamrup, Assam. Authentic Assamese & North Indian thalis, clay tandoor, outdoor dining, conference hall & birthday venue.',
+      'Family restaurant & dhaba on NH-27, Rangia, Assam. Fresh Assamese & North Indian thalis, clay tandoor, parking, conference hall & birthday venue.',
     breadcrumbName: 'Home',
     priority: '1.0',
     changefreq: 'weekly',
@@ -52,7 +52,7 @@ export const SEO_ROUTES: Record<SeoRoutePath, RouteSeoMeta> = {
     path: '/contact',
     title: 'Contact & Bookings – New Highway Chef Dhaba, Rangia',
     description:
-      'Contact New Highway Chef Dhaba on NH-27, Rangia, Assam for table seating, birthday party venue enquiries, conference hall bookings, and directions. Open daily till 11:30 PM.',
+      'Contact New Highway Chef Dhaba on NH-27, Rangia for table seating, birthday venue, conference hall bookings & directions. Open daily till 11:30 PM.',
     breadcrumbName: 'Contact Us',
     priority: '0.8',
     changefreq: 'monthly',
@@ -167,8 +167,47 @@ export function buildStructuredDataGraph(baseUrl: string, route: SeoRoutePath) {
   const orgId = `${baseUrl}/#organization`;
   const websiteId = `${baseUrl}/#website`;
   const menuId = `${baseUrl}/#menu`;
+  const getEnv = (key: string): string => {
+    const viteVal =
+      typeof import.meta !== 'undefined'
+        ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.[key]
+        : undefined;
+    const nodeVal = typeof process !== 'undefined' ? process.env[key] : undefined;
+    return (viteVal || nodeVal || '').trim();
+  };
+
   const ogImageUrl = `${baseUrl}/assets/seo/og-new-highway-chef-dhaba.jpg`;
   const logoUrl = `${baseUrl}/assets/seo/brand-logo-schema.webp`;
+  const mapsUrl =
+    'https://www.google.com/maps/search/?api=1&query=New%20Highway%20Chef%20Dhaba%20Rangia%20Assam';
+
+  // Optional verified business fields (emitted ONLY when provided via env vars; never invented)
+  const rawEmail = getEnv('VITE_BUSINESS_EMAIL');
+  const verifiedEmail =
+    rawEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail) ? rawEmail : undefined;
+
+  const latNum = Number(getEnv('VITE_GEO_LAT'));
+  const lngNum = Number(getEnv('VITE_GEO_LNG'));
+  const hasVerifiedGeo =
+    getEnv('VITE_GEO_LAT') !== '' &&
+    getEnv('VITE_GEO_LNG') !== '' &&
+    Number.isFinite(latNum) &&
+    Number.isFinite(lngNum) &&
+    latNum >= -90 &&
+    latNum <= 90 &&
+    lngNum >= -180 &&
+    lngNum <= 180;
+
+  const socialUrls = getEnv('VITE_SOCIAL_URLS')
+    .split(',')
+    .map((u) => u.trim())
+    .filter((u) => {
+      try {
+        return new URL(u).protocol === 'https:';
+      } catch {
+        return false;
+      }
+    });
 
   // Group menu items by category (using real verified menu items only)
   const menuSectionsMap = new Map<string, typeof INITIAL_MENU_ITEMS>();
@@ -208,6 +247,8 @@ export function buildStructuredDataGraph(baseUrl: string, route: SeoRoutePath) {
         height: 286,
       },
       telephone: `+91${RESTAURANT_INFO.phoneRaw}`,
+      ...(verifiedEmail ? { email: verifiedEmail } : {}),
+      ...(socialUrls.length > 0 ? { sameAs: socialUrls } : {}),
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Rangia Highway, NH-27',
@@ -238,11 +279,19 @@ export function buildStructuredDataGraph(baseUrl: string, route: SeoRoutePath) {
       description:
         'Family restaurant and highway dhaba on NH-27 in Rangia, Kamrup, Assam serving Assamese and North Indian dishes, fresh thalis, clay tandoor breads, outdoor seating, conference hall, and birthday celebration spaces.',
       telephone: `+91${RESTAURANT_INFO.phoneRaw}`,
+      ...(verifiedEmail ? { email: verifiedEmail } : {}),
+      ...(socialUrls.length > 0 ? { sameAs: socialUrls } : {}),
+      hasMap: mapsUrl,
       servesCuisine: ['Assamese', 'North Indian', 'Indian', 'Tandoori', 'Chinese'],
       priceRange: '₹200–₹400',
       paymentAccepted: 'Cash',
       currenciesAccepted: 'INR',
+      acceptsReservations: true,
       hasMenu: `${baseUrl}/#menu`,
+      potentialAction: {
+        '@type': 'ReserveAction',
+        target: `${baseUrl}/contact`,
+      },
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Rangia Highway, NH-27',
@@ -251,6 +300,15 @@ export function buildStructuredDataGraph(baseUrl: string, route: SeoRoutePath) {
         postalCode: '781354',
         addressCountry: 'IN',
       },
+      ...(hasVerifiedGeo
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: latNum,
+              longitude: lngNum,
+            },
+          }
+        : {}),
       areaServed: [
         { '@type': 'City', name: 'Rangia' },
         { '@type': 'AdministrativeArea', name: 'Kamrup, Assam' },

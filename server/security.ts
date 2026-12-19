@@ -40,18 +40,80 @@ export function isValidEmail(value: unknown): boolean {
 }
 
 /**
- * Allow only relative local paths, https URLs, or safe raster data URLs (blocking javascript:,
- * vbscript:, and SVG data URLs which can carry active script payloads).
+ * Validate base64 raster image magic bytes to ensure uploaded file content matches declared MIME type.
+ */
+function hasValidImageMagicBytes(mime: string, base64Data: string): boolean {
+  try {
+    const sample = Buffer.from(base64Data.slice(0, 64), 'base64');
+    if (sample.length < 12) return false;
+    if (mime === 'png') {
+      return (
+        sample[0] === 0x89 &&
+        sample[1] === 0x50 &&
+        sample[2] === 0x4e &&
+        sample[3] === 0x47
+      );
+    }
+    if (mime === 'jpeg' || mime === 'jpg') {
+      return sample[0] === 0xff && sample[1] === 0xd8 && sample[2] === 0xff;
+    }
+    if (mime === 'webp') {
+      return (
+        sample.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        sample.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function isBlockedHostname(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (
+    h === 'localhost' ||
+    h.endsWith('.localhost') ||
+    h === '0.0.0.0' ||
+    h === '::1' ||
+    h.startsWith('127.') ||
+    h.startsWith('10.') ||
+    h.startsWith('192.168.') ||
+    h.startsWith('169.254.') ||
+    h.startsWith('fc') ||
+    h.startsWith('fd') ||
+    h.startsWith('fe80')
+  ) {
+    return true;
+  }
+  const match172 = h.match(/^172\.(\d+)\./);
+  if (match172) {
+    const octet = Number(match172[1]);
+    if (octet >= 16 && octet <= 31) return true;
+  }
+  return false;
+}
+
+/**
+ * Allow only relative local paths, public https URLs, or verified raster data URLs
+ * (blocking javascript:, vbscript:, SVG data URLs, and private/loopback addresses).
  */
 export function isSafeImageUrl(value: unknown): boolean {
   if (typeof value !== 'string') return false;
   const trimmed = value.trim();
-  if (!trimmed || trimmed.length > 4_000_000) return false;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
-  if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) return true;
+  if (!trimmed || trimmed.length > 4_200_000) return false;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('..')) {
+    return true;
+  }
+  const dataMatch = trimmed.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (dataMatch) {
+    return hasValidImageMagicBytes(dataMatch[1], dataMatch[2]);
+  }
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:';
+    if (parsed.protocol !== 'https:') return false;
+    if (isBlockedHostname(parsed.hostname)) return false;
+    return true;
   } catch {
     return false;
   }
@@ -79,26 +141,38 @@ export function validateStrongPassword(password: unknown): { valid: boolean; rea
   return { valid: true };
 }
 
+const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+
 /**
- * Hash a password with Node's built-in scrypt and a 16-byte random salt.
+ * Hash a password with Node's built-in scrypt (explicit cost parameters) and a 16-byte random salt.
  */
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
+  const derived = crypto.scryptSync(password, salt, 64, SCRYPT_PARAMS).toString('hex');
+  return `scrypt$${salt}$${derived}`;
 }
 
 /**
- * Verify a password against a stored salt:hash string using timing-safe comparison.
+ * Verify a password against a stored scrypt$salt$hash (or legacy salt:hash) using timing-safe comparison.
  */
 export function verifyPasswordHash(password: string, storedHash: string): boolean {
-  const parts = storedHash.split(':');
-  if (parts.length !== 2) return false;
-  const [salt, keyHex] = parts;
+  let salt = '';
+  let keyHex = '';
+  if (storedHash.startsWith('scrypt$')) {
+    const parts = storedHash.split('$');
+    if (parts.length !== 3) return false;
+    salt = parts[1];
+    keyHex = parts[2];
+  } else {
+    const parts = storedHash.split(':');
+    if (parts.length !== 2) return false;
+    salt = parts[0];
+    keyHex = parts[1];
+  }
   if (!salt || !keyHex) return false;
   try {
     const keyBuf = Buffer.from(keyHex, 'hex');
-    const derived = crypto.scryptSync(password, salt, keyBuf.length);
+    const derived = crypto.scryptSync(password, salt, keyBuf.length, SCRYPT_PARAMS);
     if (derived.length !== keyBuf.length) return false;
     return crypto.timingSafeEqual(derived, keyBuf);
   } catch {
@@ -238,15 +312,26 @@ export function createRateLimiter(options: {
  * Apply baseline HTTP security headers suitable for both preview iframe and standalone hosting.
  */
 export function securityHeadersMiddleware(isProductionStandalone: boolean) {
-  return (_req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-DNS-Prefetch-Control', 'off');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader(
       'Permissions-Policy',
       'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
     );
-    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+
+    const isHttps =
+      req.secure ||
+      req.headers['x-forwarded-proto'] === 'https' ||
+      (isProductionStandalone &&
+        !((req.headers.host || '').startsWith('localhost') || (req.headers.host || '').startsWith('127.0.0.1')));
+
+    if (isProductionStandalone && isHttps) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    }
 
     if (isProductionStandalone) {
       res.setHeader('X-Frame-Options', 'SAMEORIGIN');

@@ -263,8 +263,22 @@ export function createApiRouter() {
     next();
   });
 
-  // Strict JSON payload size cap (gallery image uploads use a dedicated larger cap below)
-  router.use(express.json({ limit: '100kb' }));
+  // Strict JSON payload size cap (gallery image uploads verify auth first and use a 5mb parser)
+  const smallJsonParser = express.json({ limit: '100kb' });
+  router.use((req, res, next) => {
+    if (req.method === 'POST' && req.path === '/admin/gallery') {
+      return next();
+    }
+    return smallJsonParser(req, res, next);
+  });
+
+  // Return clean 400 error on malformed JSON without leaking parser internals
+  router.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof SyntaxError && 'body' in err) {
+      return res.status(400).json({ error: 'Invalid request body format.' });
+    }
+    return next(err);
+  });
 
   // CSRF origin verification for state-changing endpoints
   router.use(csrfOriginCheck);
@@ -549,14 +563,11 @@ export function createApiRouter() {
     const envPasscode = getEnvAdminPasscode();
     const isClaimed = Boolean(claimedAdminPasswordHash);
     const totpEnabled = Boolean(process.env.ADMIN_TOTP_SECRET && process.env.ADMIN_TOTP_SECRET.trim());
-    const supabaseConfigured = Boolean(getServerSupabase());
 
     res.json({
       configured: Boolean(envPasscode || isClaimed),
-      envConfigured: Boolean(envPasscode),
       needsSetup: !envPasscode && !isClaimed,
       totpEnabled,
-      supabaseConfigured,
     });
   });
 
@@ -731,8 +742,8 @@ export function createApiRouter() {
   // ── 4. PROTECTED ADMIN DATA MUTATIONS ───────────────────────────────────────
   router.post(
     '/admin/gallery',
-    express.json({ limit: '5mb' }),
     requireOwnerAuth,
+    express.json({ limit: '5mb' }),
     async (req, res) => {
       const sb = getServerSupabase();
       if (!sb) {

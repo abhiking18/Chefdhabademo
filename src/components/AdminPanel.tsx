@@ -21,7 +21,7 @@ import {
   Activity,
   Mail,
 } from 'lucide-react';
-import { SUPABASE_SQL_SETUP_SCRIPT } from '../lib/supabase';
+import { SUPABASE_SQL_SETUP_SCRIPT } from '../lib/supabaseSql';
 import {
   insertGalleryPhotoAdmin,
   deleteGalleryPhotoAdmin,
@@ -40,10 +40,8 @@ interface AdminPanelProps {
 
 interface AdminStatus {
   configured: boolean;
-  envConfigured: boolean;
   needsSetup: boolean;
   totpEnabled: boolean;
-  supabaseConfigured: boolean;
 }
 
 interface ActivityLog {
@@ -92,9 +90,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   >('add-photo');
   const [copiedSql, setCopiedSql] = useState(false);
 
-  // Activity & enquiries
+  // Activity, enquiries & authenticated DB status
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([]);
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
+  const [supabaseConfigured, setSupabaseConfigured] = useState<boolean>(false);
 
   // Photo Upload State
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -141,7 +140,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   const loadProtectedData = async (token: string) => {
     try {
-      const [actRes, enqRes] = await Promise.all([
+      const [meRes, actRes, enqRes] = await Promise.all([
+        fetch('/api/admin/me', {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
         fetch('/api/admin/activity', {
           headers: { Authorization: `Bearer ${token}` },
         }),
@@ -150,13 +152,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         }),
       ]);
 
-      if (actRes.status === 401 || enqRes.status === 401) {
+      if (meRes.status === 401 || actRes.status === 401 || enqRes.status === 401) {
         setAuthToken(null);
         setSessionExpiresAt(null);
+        setSupabaseConfigured(false);
         setLoginError('Your session expired. Please sign in again.');
         return;
       }
 
+      if (meRes.ok) {
+        const me = await meRes.json();
+        setSupabaseConfigured(Boolean(me.supabaseConfigured));
+      }
       if (actRes.ok) {
         const data = await actRes.json();
         setActivityLogs(Array.isArray(data.logs) ? data.logs : []);
@@ -252,6 +259,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setSessionExpiresAt(null);
     setActivityLogs([]);
     setEnquiries([]);
+    setSupabaseConfigured(false);
     if (token) {
       await fetch('/api/admin/logout', {
         method: 'POST',
@@ -1166,7 +1174,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <p className="text-xs text-[#8C5752]">
                           Database server writes:{' '}
                           <strong>
-                            {adminStatus?.supabaseConfigured ? 'Connected' : 'Not Configured'}
+                            {supabaseConfigured ? 'Connected' : 'Not Configured'}
                           </strong>
                         </p>
                       </div>

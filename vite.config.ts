@@ -25,7 +25,7 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss(), apiAndSecurityPlugin()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     build: {
@@ -42,6 +42,9 @@ export default defineConfig(() => {
             }
             if (id.includes('node_modules/lucide-react/')) {
               return 'vendor-icons';
+            }
+            if (id.includes('node_modules/@supabase/')) {
+              return 'vendor-supabase';
             }
             return undefined;
           },

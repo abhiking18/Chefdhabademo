@@ -168,7 +168,7 @@ export const FoodGallery: React.FC<FoodGalleryProps> = ({ items }) => {
               >
                 <img
                   src={item.image}
-                  alt={item.title}
+                  alt={`${item.title} – ${item.category} at New Highway Chef Dhaba, NH-27 Rangia`}
                   width={item.width}
                   height={item.height}
                   loading="lazy"
@@ -262,7 +262,7 @@ export const FoodGallery: React.FC<FoodGalleryProps> = ({ items }) => {
             <div className="relative flex-1 overflow-hidden flex items-center justify-center bg-[#F8F0E9] p-2 sm:p-4">
               <img
                 src={activeItem.image}
-                alt={activeItem.title}
+                alt={`${activeItem.title} – ${activeItem.category} at New Highway Chef Dhaba, NH-27 Rangia`}
                 width={activeItem.width}
                 height={activeItem.height}
                 className="max-h-[66vh] sm:max-h-[72vh] w-auto max-w-full object-contain rounded-lg"

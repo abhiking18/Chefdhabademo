@@ -18,24 +18,34 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, onExploreMenu }) => {
       id="hero"
       className="relative min-h-[90vh] sm:min-h-screen flex flex-col justify-center py-12 sm:py-20 overflow-hidden bg-[#0F0A08] text-[#F5EFE6]"
     >
-      {/* 1. VISIBLE NIGHT SIGNBOARD BACKGROUND IMAGE (RESPONSIVE LCP OPTIMIZED) */}
-      <img
-        src="/assets/seo/hero-night-signboard.webp"
-        srcSet="/assets/seo/hero-night-signboard-mobile.webp 768w, /assets/seo/hero-night-signboard.webp 1400w"
-        sizes="100vw"
-        width={1400}
-        height={1051}
-        fetchPriority="high"
-        loading="eager"
-        decoding="async"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 z-0 w-full h-full object-cover object-center pointer-events-none select-none"
-        style={{
-          filter: 'blur(3px) brightness(0.95) contrast(1.08)',
-          transform: 'scale(1.04)',
-        }}
-      />
+      {/* 1. VISIBLE NIGHT SIGNBOARD BACKGROUND IMAGE (RESPONSIVE AVIF/WEBP LCP OPTIMIZED) */}
+      <picture className="absolute inset-0 z-0 pointer-events-none select-none">
+        <source
+          type="image/avif"
+          srcSet="/assets/seo/hero-night-signboard-mobile.avif 768w, /assets/seo/hero-night-signboard.avif 1400w"
+          sizes="100vw"
+        />
+        <source
+          type="image/webp"
+          srcSet="/assets/seo/hero-night-signboard-mobile.webp 768w, /assets/seo/hero-night-signboard.webp 1400w"
+          sizes="100vw"
+        />
+        <img
+          src="/assets/seo/hero-night-signboard.webp"
+          width={1400}
+          height={1051}
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover object-center"
+          style={{
+            filter: 'blur(3px) brightness(0.95) contrast(1.08)',
+            transform: 'scale(1.04)',
+          }}
+        />
+      </picture>
 
       {/* 2. RICH WARM DARK VIGNETTE GRADIENT OVERLAY */}
       <div

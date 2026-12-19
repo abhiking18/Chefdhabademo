@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
 import { GalleryItem, MenuItem, GALLERY_ITEMS, INITIAL_MENU_ITEMS } from '../data/restaurantData';
 
 export interface SupabaseHealth {
@@ -25,6 +25,7 @@ export const checkSupabaseHealth = async (): Promise<SupabaseHealth> => {
     ordersCount: 0,
   };
 
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return health;
   }
@@ -66,6 +67,7 @@ export const checkSupabaseHealth = async (): Promise<SupabaseHealth> => {
 
 // Public read-only fetch for gallery photos (falls back to curated local WebP photos)
 export const fetchGalleryPhotos = async (): Promise<{ items: GalleryItem[]; isLive: boolean }> => {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { items: GALLERY_ITEMS, isLive: false };
   }
@@ -97,6 +99,7 @@ export const fetchGalleryPhotos = async (): Promise<{ items: GalleryItem[]; isLi
 
 // Public read-only fetch for menu items (falls back to canonical local menu)
 export const fetchMenuItems = async (): Promise<{ items: MenuItem[]; isLive: boolean }> => {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { items: INITIAL_MENU_ITEMS, isLive: false };
   }
