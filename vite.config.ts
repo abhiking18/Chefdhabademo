@@ -1,15 +1,19 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
-import express from 'express';
-import { createApiRouter } from './server/app.ts';
-import { securityHeadersMiddleware } from './server/security.ts';
+import { defineConfig, type Plugin } from 'vite';
 
-function apiAndSecurityPlugin() {
+function apiAndSecurityPlugin(): Plugin {
   return {
     name: 'dhaba-api-and-security',
-    configureServer(server: { middlewares: { use: (fn: unknown) => void } }) {
+    apply: 'serve',
+    async configureServer(server) {
+      const [{ default: express }, { createApiRouter }, { securityHeadersMiddleware }] =
+        await Promise.all([
+          import('express'),
+          import('./server/app.ts'),
+          import('./server/security.ts'),
+        ]);
       const apiApp = express();
       apiApp.disable('x-powered-by');
       apiApp.set('trust proxy', 1);

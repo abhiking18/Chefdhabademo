@@ -1,7 +1,7 @@
-node_modules/
-build/
-dist/
-coverage/
+/node_modules/
+/build/
+/dist/
+/coverage/
 .DS_Store
 *.log
 .env*
@@ -12,7 +12,8 @@ coverage/
 *.crt
 *.sqlite
 *.db
-backups/
-data/
+/backups/
+/data/
+!/src/data/
 .vercel/
-server.js
+/server.js
