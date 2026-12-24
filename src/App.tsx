@@ -364,6 +364,7 @@ export default function App() {
               isOpen={isOrderModalOpen}
               onClose={() => setIsOrderModalOpen(false)}
               cart={cart}
+              menuItems={menuItems}
               onUpdateQuantity={handleUpdateQuantity}
               onRemoveItem={handleRemoveItem}
               onClearCart={handleClearCart}

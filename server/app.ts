@@ -128,7 +128,18 @@ const SESSION_DURATION_MS = 2 * 60 * 60 * 1000; // 2 hours absolute lifetime
 const SESSION_IDLE_MS = 30 * 60 * 1000; // 30 minutes idle timeout
 const ADMIN_SESSIONS = new Map<string, AdminSession>();
 const ACTIVITY_LOGS: ActivityLogEntry[] = [];
-const RECENT_ORDER_KEYS = new Map<string, number>();
+interface CachedOrderResponse {
+  ts: number;
+  response: {
+    success: true;
+    orderRef: string;
+    items: ValidatedOrderRecord['items'];
+    totalAmount: number;
+    priceAdjusted: boolean;
+  };
+}
+
+const RECENT_ORDER_KEYS = new Map<string, CachedOrderResponse>();
 const RECENT_CONTACT_KEYS = new Map<string, number>();
 const CONTACT_ENQUIRIES: StoredContactEnquiry[] = [];
 const ORDER_RECORDS: ValidatedOrderRecord[] = [];
@@ -180,8 +191,8 @@ function pruneExpiredState() {
       ADMIN_SESSIONS.delete(k);
     }
   }
-  for (const [k, ts] of RECENT_ORDER_KEYS.entries()) {
-    if (now - ts > 5 * 60_000) RECENT_ORDER_KEYS.delete(k);
+  for (const [k, entry] of RECENT_ORDER_KEYS.entries()) {
+    if (now - entry.ts > 5 * 60_000) RECENT_ORDER_KEYS.delete(k);
   }
   for (const [k, ts] of RECENT_CONTACT_KEYS.entries()) {
     if (now - ts > 10 * 60_000) RECENT_CONTACT_KEYS.delete(k);
@@ -247,8 +258,67 @@ function lookupCanonicalItem(rawId: string, rawName: string): { id: string; name
     return { id: mappedId, name: byId.name, price: byId.price };
   }
   if (rawName) {
-    const byName = CANONICAL_PRICE_BY_NAME.get(rawName.trim().toLowerCase());
+    const cleanName = rawName.trim().toLowerCase();
+    const byName = CANONICAL_PRICE_BY_NAME.get(cleanName);
     if (byName) return byName;
+  }
+  return null;
+}
+
+async function lookupCanonicalItemWithDb(
+  rawId: string,
+  rawName: string
+): Promise<{ id: string; name: string; price: number } | null> {
+  const staticMatch = lookupCanonicalItem(rawId, rawName);
+  if (staticMatch) return staticMatch;
+
+  const sb = getServerSupabase();
+  if (!sb) return null;
+
+  try {
+    const mappedId = ITEM_ID_ALIASES[rawId] || rawId;
+    const isHalf = mappedId.endsWith('-Half');
+    const isFull = mappedId.endsWith('-Full');
+    const baseId = mappedId.replace(/-(?:Half|Full)$/, '');
+
+    if (baseId) {
+      const { data } = await sb
+        .from('menu_items')
+        .select('id, name, price, half_price')
+        .eq('id', baseId)
+        .maybeSingle();
+      if (data && typeof data.price === 'number') {
+        if (isHalf && typeof data.half_price === 'number') {
+          return { id: mappedId, name: `${data.name} (Half)`, price: data.half_price };
+        }
+        return {
+          id: mappedId,
+          name: isFull ? `${data.name} (Full)` : String(data.name),
+          price: data.price,
+        };
+      }
+    }
+
+    if (rawName) {
+      const baseName = rawName.replace(/\s*\((?:Half|Full)\)\s*$/i, '').trim();
+      const { data } = await sb
+        .from('menu_items')
+        .select('id, name, price, half_price')
+        .ilike('name', baseName)
+        .maybeSingle();
+      if (data && typeof data.price === 'number') {
+        if (/\(half\)$/i.test(rawName.trim()) && typeof data.half_price === 'number') {
+          return { id: `${data.id}-Half`, name: `${data.name} (Half)`, price: data.half_price };
+        }
+        return {
+          id: String(data.id),
+          name: /\(full\)$/i.test(rawName.trim()) ? `${data.name} (Full)` : String(data.name),
+          price: data.price,
+        };
+      }
+    }
+  } catch {
+    // Ignore DB lookup errors and let caller decide
   }
   return null;
 }
@@ -327,15 +397,25 @@ export function createApiRouter() {
         return res.status(400).json({ error: 'Please add between 1 and 50 valid dishes to your order.' });
       }
 
-      // Prevent duplicate submissions using idempotency key
-      if (clientOrderId) {
-        const dedupKey = `${getClientRateLimitKey(req)}:${clientOrderId}`;
-        if (RECENT_ORDER_KEYS.has(dedupKey)) {
-          return res.status(409).json({
-            error: 'This order was already prepared. Please wait before submitting again.',
-          });
+      // Never accept card numbers, CVVs, or UPI PINs
+      if (
+        body.cardNumber ||
+        body.cvv ||
+        body.upiPin ||
+        /\b(?:\d[ -]*?){13,19}\b/.test(notes)
+      ) {
+        return res.status(400).json({
+          error: 'For your safety, please do not enter card numbers, CVVs, or UPI PINs.',
+        });
+      }
+
+      // Idempotency: return existing validated order cleanly if customer taps again for the same cart
+      const dedupKey = clientOrderId ? `${getClientRateLimitKey(req)}:${clientOrderId}` : '';
+      if (dedupKey) {
+        const existing = RECENT_ORDER_KEYS.get(dedupKey);
+        if (existing) {
+          return res.status(200).json({ ...existing.response, duplicate: true });
         }
-        RECENT_ORDER_KEYS.set(dedupKey, Date.now());
       }
 
       // Recompute every item price & total strictly on the server
@@ -353,7 +433,7 @@ export function createApiRouter() {
           return res.status(400).json({ error: 'Invalid dish quantity specified.' });
         }
 
-        const canonical = lookupCanonicalItem(itemId, itemName);
+        const canonical = await lookupCanonicalItemWithDb(itemId, itemName);
         if (!canonical) {
           return res.status(400).json({ error: `Unrecognized menu item: ${itemName || itemId}` });
         }
@@ -370,18 +450,6 @@ export function createApiRouter() {
           unitPrice: canonical.price,
           quantity,
           lineTotal,
-        });
-      }
-
-      // Never accept card numbers, CVVs, or UPI PINs
-      if (
-        body.cardNumber ||
-        body.cvv ||
-        body.upiPin ||
-        /\b(?:\d[ -]*?){13,19}\b/.test(notes)
-      ) {
-        return res.status(400).json({
-          error: 'For your safety, please do not enter card numbers, CVVs, or UPI PINs.',
         });
       }
 
@@ -403,20 +471,24 @@ export function createApiRouter() {
       ORDER_RECORDS.unshift(record);
       if (ORDER_RECORDS.length > 200) ORDER_RECORDS.length = 200;
 
-      // Persist to Supabase via server-side service role key if configured
+      // Best-effort persistence to Supabase via server-side service role key
       const sb = getServerSupabase();
       if (sb) {
-        await sb.from('orders').insert([
-          {
-            id: orderRef,
-            customer_name: record.customerName,
-            phone: record.phone,
-            items: record.items,
-            total_amount: record.totalAmount,
-            notes: record.notes,
-            status: 'received',
-          },
-        ]);
+        try {
+          await sb.from('orders').insert([
+            {
+              id: orderRef,
+              customer_name: record.customerName,
+              phone: record.phone,
+              items: record.items,
+              total_amount: record.totalAmount,
+              notes: record.notes,
+              status: 'received',
+            },
+          ]);
+        } catch {
+          // Do not block WhatsApp ordering if optional DB logging fails
+        }
       }
 
       if (priceAdjusted) {
@@ -428,13 +500,19 @@ export function createApiRouter() {
         });
       }
 
-      return res.status(201).json({
+      const responsePayload: CachedOrderResponse['response'] = {
         success: true,
         orderRef,
         items: validatedItems,
         totalAmount,
         priceAdjusted,
-      });
+      };
+
+      if (dedupKey) {
+        RECENT_ORDER_KEYS.set(dedupKey, { ts: Date.now(), response: responsePayload });
+      }
+
+      return res.status(201).json(responsePayload);
     } catch {
       return res.status(500).json({
         error: 'Unable to validate your order right now. Please place your order by phone or WhatsApp.',

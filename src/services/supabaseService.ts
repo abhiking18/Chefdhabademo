@@ -132,7 +132,7 @@ export const fetchMenuItems = async (): Promise<{ items: MenuItem[]; isLive: boo
   return { items: INITIAL_MENU_ITEMS, isLive: false };
 };
 
-// Validate and record customer order strictly through the server API (prevents price tampering)
+// Validate and record customer order through the server API with timeout & graceful fallback metadata
 export const submitValidatedOrder = async (order: {
   clientOrderId: string;
   customerName?: string;
@@ -145,19 +145,25 @@ export const submitValidatedOrder = async (order: {
   totalAmount?: number;
   items?: Array<{ id: string; name: string; unitPrice: number; quantity: number; lineTotal: number }>;
   error?: string;
+  rejectedInput?: boolean;
 }> => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
+
   try {
     const response = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(order),
+      signal: controller.signal,
     });
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       return {
         success: false,
-        error: typeof data.error === 'string' ? data.error : 'Could not validate order.',
+        rejectedInput: response.status === 400 && typeof data.error === 'string',
+        error: typeof data.error === 'string' ? data.error : 'Order validation service unavailable.',
       };
     }
 
@@ -170,8 +176,10 @@ export const submitValidatedOrder = async (order: {
   } catch {
     return {
       success: false,
-      error: 'Network issue while confirming order. You can still send your order directly on WhatsApp or by phone.',
+      error: 'Could not reach server validation.',
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 };
 
